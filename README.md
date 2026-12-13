@@ -82,7 +82,7 @@ Bei einer anderen Version:
 - Alles gilt als experimentell, bis ein getestetes Release angekündigt ist.
 
 Frühere Versionen dieses Projekts (eine USB-/Teensy-Zusatzplatine für das Original-Mainboard) liegen in den Branches
-`master` und `V1`.
+`V2` und `V1` und in den Tags `v2.x`.
 
 ## Dokumentation
 
