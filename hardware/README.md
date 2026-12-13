@@ -68,8 +68,10 @@ Relais). Was auf die einzelnen Sensorplatinen kommt, steht in [docs/mainboard.md
 
 ## Board V4.1
 
-> **V4.1 ist nicht gefertigt und nicht getestet.** Der Autor lässt sie nicht fertigen und betreibt V4 mit den
-> Korrekturen unten; die Änderungen sind deshalb auf das Nötigste beschränkt.
+> **V4.1 ist die Fassung zum Bestellen, aber noch nicht gefertigt.** Die Fertigungsdaten sind vollständig (DRC ohne
+> Fehler, Gerber passen zum Layout). Auf dem Mainboard sind gegenüber dem gebauten und betriebenen V4.0 nur die
+> Leiterbahnen und Bauteile der Korrekturen geändert (J9, Bypass); alle anderen Bauteile sitzen an derselben Stelle,
+> alle anderen Bahnen sind die von V4.0. Die Sensorknoten sind neu.
 
 V4.1 (12/2026) behebt die Fehler von V4 unten; elektrisch ändert sich für die Firmware nichts. Das Kupfer von V4 wird
 unverändert übernommen (`MAINBOARD.reuse_copper`: Bahnen der gebauten Platinen von V4.0 (`archive/v4.0`) statt eines neuen

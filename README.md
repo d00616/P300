@@ -75,8 +75,10 @@ Bei einer anderen Version:
 
 - **Gateway:** am Gerät des Autors für Migration und Mitschnitte benutzt; Dauerbetrieb mit Fernbedienung an den
   neuen Pins noch nicht erprobt.
-- **Mainboard V4.0:** läuft im Gerät des Autors. Die Fertigungsdaten V4.1 (Korrekturen aus dem Betrieb, siehe
-  [hardware/README.md](hardware/README.md)) sind weder gefertigt noch getestet; der Autor lässt sie nicht fertigen.
+- **Mainboard V4.0:** läuft im Gerät des Autors. **V4.1** ist die Fassung zum Bestellen: das Mainboard von V4.0 mit
+  nur den Korrekturen aus dem Betrieb (J9, Bypass), neue Sensorknoten, SDP810-Träger mit korrigierten Löchern (siehe
+  [hardware/README.md](hardware/README.md)). Fertigungsdaten vollständig und ohne DRC-Fehler, aber noch nicht gefertigt.
+  Die Fertigungsdaten von V4.0 liegen unter `hardware/archive/v4.0`.
 - Alles gilt als experimentell, bis ein getestetes Release angekündigt ist.
 
 Frühere Versionen dieses Projekts (eine USB-/Teensy-Zusatzplatine für das Original-Mainboard) liegen in den Branches
