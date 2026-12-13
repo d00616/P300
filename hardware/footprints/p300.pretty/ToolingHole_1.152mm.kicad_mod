@@ -1,0 +1,11 @@
+(footprint "ToolingHole_1.152mm"
+  (version 20240108)
+  (generator "p300")
+  (layer "F.Cu")
+  (descr "Tooling hole for SMT assembly on the edge rail: NPTH 1.152 mm (JLCPCB standard size), no copper")
+  (attr board_only exclude_from_pos_files exclude_from_bom)
+  (property "Reference" "REF**" (at 0 -1.5 0) (layer "F.Fab") (effects (font (size 0.5 0.5) (thickness 0.08))))
+  (property "Value" "tooling hole" (at 0 1.5 0) (layer "F.Fab") (effects (font (size 0.5 0.5) (thickness 0.08))))
+  (fp_circle (center 0 0) (end 1.0 0) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+  (pad "" np_thru_hole circle (at 0 0) (size 1.152 1.152) (drill 1.152) (layers "*.Cu" "*.Mask"))
+)

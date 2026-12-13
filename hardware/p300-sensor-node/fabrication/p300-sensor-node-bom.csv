@@ -1,0 +1,14 @@
+Qty;References;Value;Footprint;LCSC;Part / ordering note
+1;C211;1u;Capacitor_SMD:C_0603_1608Metric;C15849;MLCC 1 uF 0603: VDD SGP41
+1;C212;1u;Capacitor_SMD:C_0603_1608Metric;C15849;MLCC 1 uF 0603: VDDH SGP41
+1;C213;100n;Capacitor_SMD:C_0805_2012Metric;C49678;MLCC X7R/X5R, 100n
+1;C215;10u 25V;Capacitor_SMD:C_0805_2012Metric;C15850;MLCC X5R 10 uF 25 V 0805: Ausgang Regler, Puffer CO2-Modul
+1;C216;10u 25V;Capacitor_SMD:C_0805_2012Metric;C15850;MLCC X5R 10 uF 25 V 0805: Eingang Regler, Puffer SPS30
+2;H211, H212;M2;MountingHole:MountingHole_2.2mm_M2;;Befestigungsloch M2 Sensor-Node
+1;J211;Sensor 1 -> J30;p300:Ribbon_1x06_P1.27mm_Solder_Zigzag;;Flachbandkabel 6-adrig RM 1,27 direkt eingelötet (anderes Ende: Pfostenbuchse 2x3 mit Zugentlastung an J30)
+1;J212;SPS30;Connector_JST:JST_ZH_B5B-ZR_1x05_P1.50mm_Vertical;C157990;JST ZH B5B-ZR stehend (SPS30-Kabel mit ZHR-5), Pin 4 SEL auf GND = I2C
+1;J213;CO2 module;Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal;;SELBST LÖTEN - Stiftleiste 1x4 RM 2,54 gewinkelt (selbst löten): CO2-Modul 1 GND, 2 3V3, 3 SCL, 4 SDA
+1;R211;4R7;Resistor_SMD:R_0805_2012Metric;C17675;0805, 4,7 Ohm RC-Glied VDD SGP41
+1;U211;SHT45-AD1F;Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad;C5360602;Sensirion SHT45-AD1F (mit PTFE-Membran)
+1;U213;SGP41;p300:Sensirion_SGP41_DFN-6_2.44x2.44mm_P0.8mm;C3659325;Sensirion SGP41-D-R4 (VOC/NOx), optional
+1;U214;AP2112K-3.3;Package_TO_SOT_SMD:SOT-23-5;C51118;Diodes AP2112K-3.3 (LDO 600 mA)

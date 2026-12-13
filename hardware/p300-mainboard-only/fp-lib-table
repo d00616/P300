@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "p300")(type "KiCad")(uri "${KIPRJMOD}/../footprints/p300.pretty")(options "")(descr "Eigene Footprints P300"))
+)

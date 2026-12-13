@@ -1,0 +1,6 @@
+Qty;References;Value;Footprint;LCSC;Part / ordering note
+2;C1, C2;100n;p300:C_0805_Disc_P5.08mm_Combo;C49678;MLCC X7R 100 nF 0805 (footprint also takes a THT capacitor, pitch 5.08)
+3;H1, H2, H3;Ø4;MountingHole:MountingHole_3.7mm;;mounting hole, NPTH
+1;J70;SDP810 x2;Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical;C598984;Amphenol 75869-101LF box header 2x5, 2.54 mm, ribbon cable 1:1 to mainboard J20
+1;U1;SDP810-125Pa;p300:Sensirion_SDP8xx_Tube;;Sensirion SDP810-125Pa (LCSC C153055), THT, differential pressure exhaust, TCA9548A ch 7, I2C 0x25 - sourced and hand-soldered by the user, not assembled
+1;U2;SDP810-125Pa;p300:Sensirion_SDP8xx_Tube;;Sensirion SDP810-125Pa (LCSC C153055), THT, differential pressure supply, TCA9548A ch 6, I2C 0x25 - sourced and hand-soldered by the user, not assembled

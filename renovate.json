@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "description": "ESP-IDF: own PR per minor version, the firmware is tested on the device before merging",
+      "matchPackageNames": ["espressif/idf"],
+      "separateMinorPatch": true,
+      "automerge": false
+    },
+    {
+      "description": "GitHub Actions: patches and minors may merge on green CI",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    }
+  ]
+}

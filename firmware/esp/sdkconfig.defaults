@@ -1,0 +1,28 @@
+# Seeed XIAO ESP32-C6 (4 MB flash); another XIAO: idf.py set-target <chip>, the pins are in menuconfig "P300"
+CONFIG_IDF_TARGET="esp32c6"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# console on the USB-Serial-JTAG of the XIAO: UART0 (D6/D7) stays free for the AVR / the remote control
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_FREERTOS_HZ=1000
+# OTA with rollback: a new image that does not confirm itself is replaced by the old one at the next boot
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_HTTPD_MAX_URI_LEN=256
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+CONFIG_ESP_HTTPS_SERVER_ENABLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+# Zigbee end device next to Wi-Fi (main/zigbee.c): software coexistence of Wi-Fi and 802.15.4 on the one radio
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
+# end device library only (no router / coordinator): decided 07.11.2026, also the smaller library
+CONFIG_ZB_ZED=y
+
+# crash dump into the coredump partition (partitions.csv), read with GET /api/coredump
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_CHECKSUM_SHA256=y
+# a hung task (idle task starved for 5 s) restarts the module with a crash dump instead of hanging (user 11.12.2026;
+# the restart also resets the AVR: fans stop for the start delay)
+CONFIG_ESP_TASK_WDT_PANIC=y

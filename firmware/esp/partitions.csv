@@ -1,0 +1,17 @@
+# XIAO ESP32-C6, 4 MB. One large slot for the main firmware and a small one for the update firmware
+# (../updater, ../lib/update_job.h) instead of two full slots.
+# Name,   Type, SubType,  Offset,   Size
+nvs,      data, nvs,      0x9000,   0x6000
+otadata,  data, ota,      0xF000,   0x2000
+phy_init, data, phy,      0x11000,  0x1000
+# main firmware: started by default (no factory partition, otadata empty -> ota_0); "idf.py flash" writes here
+ota_0,    app,  ota_0,    0x20000,  0x280000
+# update firmware (743 KB at 14.11.2026; the partition is kept larger as reserve): flash with esptool at this
+# offset, see ../updater/README.md
+ota_1,    app,  ota_1,    0x2A0000, 0xD0000
+# crash dump (ELF, last panic), /api/coredump; taken from the reserve of ota_1 (11.12.2026), so storage, nvs and the
+# Zigbee data keep their place. An older table without it: the firmware runs, only without a dump
+coredump, data, coredump, 0x370000, 0x10000
+storage,  data, spiffs,   0x380000, 0x7A000
+zb_storage, data, fat,    0x3FA000, 0x4000
+zb_fct,   data, fat,      0x3FE000, 0x1000

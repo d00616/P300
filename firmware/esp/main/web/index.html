@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P300</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1d2330;--muted:#6b7280;--accent:#2563eb;--bad:#b91c1c;--ok:#15803d;--line:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--fg:#e8eaed;--muted:#9aa3ad;--accent:#60a5fa;--bad:#f87171;--ok:#4ade80;--line:#2b323b}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 10px}main{max-width:780px;margin:0 auto;padding:0 16px 32px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 4px}nav button{border:none;background:none;color:var(--muted)}nav button.on{color:var(--fg);font-weight:600;border-bottom:2px solid var(--accent);border-radius:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pg td{padding:4px 4px;white-space:nowrap}.pg tr.run td{background:color-mix(in srgb,var(--accent) 18%,transparent)}.pg select{max-width:100px}.pg input[type=time]{max-width:110px}
+.pg .d{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;font-size:.8em}.pg .d input{margin:2px 0 0}
+.grid.al>div{display:flex;flex-direction:column;justify-content:flex-end} /* inputs on one line when a label wraps */
+.v{font-size:21px;font-weight:600}.l{color:var(--muted);font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+input,select,textarea{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+label{display:block;margin:8px 0 3px;color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse}td{padding:5px 4px;border-top:1px solid var(--line)}
+.note{border-left:3px solid var(--accent);padding:6px 10px;margin:10px 0;background:var(--bg)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;color:var(--fg);font-size:15px}.chk input{width:auto;margin-top:4px}
+svg text{font:12px system-ui,sans-serif;fill:currentColor}
+.parts{display:flex;flex-wrap:wrap;row-gap:10px}.parts>div{padding:0 14px;border-left:1px solid var(--line)}.parts>div:first-child{padding-left:0;border-left:none}
+.air{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:"z3 hx z2" "p1 hx p2" "z1 hx z4";gap:14px 22px;min-height:340px}
+.pbox{padding:3px 9px;align-self:center}
+.airbg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}.airbg *{vector-effect:non-scaling-stroke}
+.zone{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px}
+.zone .v{font-size:19px}.zone b{font-weight:600}.hx{grid-area:hx;align-self:center;justify-self:center;text-align:center;border:none;padding:4px 8px;border-radius:6px}
+.bp{margin-top:14px;display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;width:calc((100% - 44px) / 3)}.bp .v{font-size:16px}
+@media (max-width:600px){.air{grid-template-columns:1fr 1fr;grid-template-areas:"z3 z2" "p1 p2" "z1 z4" "hx hx";gap:10px;min-height:0}.airbg{display:none}.hx{border:1px solid var(--line);justify-self:stretch;text-align:left}.bp{width:calc((100% - 10px) / 2)}}
+.err{color:var(--bad)}.ok{color:var(--ok)}.hide{display:none}code{word-break:break-all}
+.ip td,.ip th{padding:3px 6px;vertical-align:middle}.ip th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);border-bottom:1px solid var(--muted)}.ip th.g{font-size:16px;color:inherit;background:rgba(127,127,127,.15);border-bottom:0;padding:8px 6px}.ip tr.chg td:first-child{font-weight:600}.ip tr.edit{background:rgba(255,200,0,.15)}
+.sig{display:inline-flex;align-items:flex-end;gap:2px;height:16px;vertical-align:middle}.sig i{width:5px;background:var(--muted);opacity:.35;border-radius:1px}.sig i.on{background:#22a06b;opacity:1}
+.offline section[data-tab=Overview] svg,.offline #levels{opacity:.45}
+.gw .avr-only{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="title">P300</h1><span id="st" class="l"></span></header>
+<main>
+<section id="setup" class="card hide">
+  <h2>Einrichtung 1: Modul übernehmen</h2>
+  <p>Du bist mit dem Einrichtungs-Access-Point des Moduls verbunden. Nur hier lässt sich die erste Anmeldung anlegen,
+  so kann niemand sonst in deinem Netz das Modul übernehmen.</p>
+  <p>Lege den Admin-Token an. Er wird nur einmal angezeigt: Bewahre ihn auf (Passwort-Manager), er ist deine Anmeldung.</p>
+  <button class="primary" onclick="setup()">Admin-Token anlegen</button>
+  <p id="newtok"></p>
+  <p class="l">Oder alles von einem anderen Modul übernehmen: Sicherungsdatei wiederherstellen.</p>
+  <input type="file" id="setupfile" accept=".json" onchange="restoreFile(this)">
+  <p class="l">Der Access Point hat kein Passwort: Token und WLAN-Passwort gehen über diese wenigen Meter unverschlüsselt.
+  Richte das Modul ein, wenn niemand sonst in Funkreichweite ist, oder ändere beides später über HTTPS.</p>
+</section>
+<section id="wiz" class="card hide">
+  <div class="row" style="justify-content:space-between"><h2 id="wz_title"></h2><span class="l" id="wz_pos"></span></div>
+  <div id="wz_body"></div>
+  <p id="wz_msg" class="err"></p>
+  <div class="row" style="margin-top:12px"><button id="wz_back" onclick="wzGo(-1)">Zurück</button>
+    <button id="wz_next" class="primary" onclick="wzNext()">Weiter</button>
+    <button onclick="wzSkip()" style="margin-left:auto">Assistent verlassen</button></div>
+</section>
+<section id="login" class="card hide">
+  <h2>Anmeldung</h2>
+  <input id="tok" type="password" placeholder="API-Token"><br><br>
+  <button class="primary" onclick="login()">Anmelden</button>
+</section>
+<div id="app" class="hide">
+  <nav id="tabs"></nav>
+  <div id="gwt_banner" class="card err hide"><b>Gateway-Test läuft:</b> Der XIAO arbeitet als Gateway, der AVR spielt das Original-Mainboard.
+    Seiten und Werte sind die des Gateway-Betriebs. <button onclick="gwTest(0)">Gateway-Test beenden</button></div>
+  <section data-tab="Overview">
+    <div class="card hide" id="maintask">
+      <h2>Wartungszähler</h2>
+      <p>Betriebsstunden zählen, bis Filter, Wärmetauscher, Lager usw. fällig sind, jeweils mit kurzer Anleitung?
+      Raumfilter (Abluftventile) lassen sich später ergänzen. Das lässt sich jederzeit unter „Wartung“ ändern.</p>
+      <div class="row"><button class="primary" onclick="maintAsk(true)">Ja, einschalten</button><button onclick="maintAsk(false)">Nein</button></div>
+    </div>
+    <div class="card hide" id="maintdue"></div>
+    <div class="card parts">
+      <div><div class="l">Lüfterstufe</div><div class="row" id="levels"></div></div>
+      <div class="avr-only"><div class="l">Home Assistant</div><button onclick="cmd('ha_control',S.ha_control?'OFF':'ON')" id="hactl" title="Ein: Home Assistant gibt den Volumenstrom vor (Schalter und Zahl über Zigbee oder MQTT); aus: das Gerät regelt selbst">HA-Steuerung</button></div>
+      <div class="avr-only" id="kindle_box" style="display:none"><div class="l">Feuerstätte</div><button onclick="cmd('kindling',S.kindling?'OFF':'ON')" id="kindle" title="Anheizhilfe: Abluft aus, Zuluft mindestens Stufe 2, für die eingestellte Zeit (Installateur: Anheizhilfe). Überdruck im Haus hilft dem Zug beim Anzünden">Anheizhilfe</button></div>
+      <div><div class="l">Nachtkühlung</div><button onclick="cmd('summer',S.summer?'OFF':'ON')" id="summer" title="Der Zuluftventilator steht, nur der Abluftventilator läuft; frische Luft kommt durch offene Fenster, z. B. um die Räume nachts zu kühlen. Erst ab 15 °C außen (T1)">Nachtkühlung</button></div>
+      <div><div class="l">Druck</div><button onclick="if(confirm('Jetzt eine Kalibrierung starten?'))cmd('calibrate','PRESS')" title="Misst die Ventilatoren erneut gegen die Drucksensoren ein">Kalibrieren</button></div>
+    </div>
+    <div class="card">
+      <div class="air">
+        <svg class="airbg" id="airsvg" aria-hidden="true">
+          <path id="ln3" stroke-width="5" fill="none" opacity=".5"/><path id="ln1" stroke-width="5" fill="none" opacity=".5"/>
+          <path id="ln2" stroke-width="5" fill="none" opacity=".5"/><path id="ln4" stroke-width="5" fill="none" opacity=".5"/>
+          <polygon id="hexg" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>
+        </svg>
+        <div class="zone" style="grid-area:z3" id="z3"></div><div class="zone" style="grid-area:z2" id="z2"></div>
+        <div class="zone hx" id="zhx"></div>
+        <div class="zone pbox" style="grid-area:p1" id="zp1"></div><div class="zone pbox" style="grid-area:p2" id="zp2"></div>
+        <div class="zone" style="grid-area:z1" id="z1"></div><div class="zone" style="grid-area:z4" id="z4"></div>
+      </div>
+      <div class="zone bp" id="zbp"></div>
+    </div>
+    <div class="card"><div class="grid" id="values"></div><div id="faults"></div></div>
+      <div class="card">
+      <h2>Zeitprogramme</h2>
+      <p class="l" id="pg_clock"></p>
+      <div style="overflow-x:auto"><table id="pg_list" class="pg"></table></div>
+      <p class="l">Das Gerät führt die Programme selbst aus: Zu Beginn setzt es die Stufe, am Ende kehrt es zur vorherigen Stufe zurück
+      (auch über Mitternacht). Wird die Stufe von Hand gesetzt, endet ein laufendes Programm. Zeile ändern und „Speichern“ drücken; die letzte Zeile legt ein Programm an.</p>
+      <div class="row"><button onclick="loadProgs()">Neu laden</button></div>
+    </div>
+</section>
+  <section data-tab="Control" class="hide">
+    <div class="card">
+      <h2>Lüftersteuerung</h2>
+      <div class="row"><button id="c_fixed" onclick="ctlMode(0)">Feste Volumenströme</button><button id="c_demand" onclick="ctlMode(1)">Bedarfsregelung</button></div>
+      <p class="l">Bedarfsregelung: Stufe 1 = Nacht, 2 = Normal, 3 = Stoßlüften, jeweils mit dem Profil unten; der Volumenstrom bewegt sich stufenlos zwischen
+      Minimum und Maximum. 1F und Aus behalten die Logik des Originals. Die Umschaltung steht im EEPROM des Geräts.</p>
+      <div id="c_live" class="note"></div>
+    </div>
+    <div class="card">
+      <h2>Profile</h2>
+      <table id="c_prof"></table>
+      <div class="grid al" style="margin-top:10px">
+        <div><label>Regelkurve</label><select id="c_demand_curve"><option value="0">Tolerant: erst deutlich über dem Zielwert, sanft</option>
+          <option value="1">Leise: langsam, pendelt sich beim kleinsten ausreichenden Volumenstrom ein</option><option value="2">Ausgewogen</option>
+          <option value="3">Schnell: erreicht den Zielwert zügig</option><option value="4">Streng: zielt unter den Zielwert, am schnellsten</option></select></div>
+        <div><label>Druckgrenze (Pa, beide Seiten; 0 = aus)</label><input id="c_demand_pa_max" type="number" step="1" min="0" max="150"></div></div>
+      <p class="l">Volumenströme in m³/h (Abluft). Angezeigt sind die verwendeten Werte; 0 stellt den Standard wieder her (Nacht: Stufe 1 bis 2, Normal: Stufe 1
+      bis 3, Stoßlüften: Stufe 2 bis 3). Über Stufe 3 bis 400 m³/h; die Ventilatoren enden bei der höchsten Drehzahl (Einstellung fan_max_rpm).
+      Die Regelkurve legt fest, wie energisch die Zielwerte verfolgt werden: Tolerant reagiert erst 100 ppm CO₂ (5 % Feuchte, 30 VOC-Punkte) über einem
+      Zielwert, Leise steigt langsam und lässt den Volumenstrom auf das Kleinste sinken, das ausreicht, Schnell und Streng reagieren doppelt und dreifach so stark
+      (Streng zielt 50 ppm unter den CO₂-Zielwert). Unter einem Zielwert sinkt der Volumenstrom doppelt so schnell, wie er stieg.
+      Die Druckgrenze hält Bedarfsregelung und den Home-Assistant-Volumenstrom unter diesem Druckabfall über dem Wärmetauscher (50 Pa =
+      oberer Kalibrierpunkt; darüber wird der Volumenstrom nur extrapoliert). Zielwerte 0 = aus; je näher ein Wert am Zielwert liegt, desto langsamer die Ventilatoren. CO₂ des Regelsensors, 1 = in Richtung Außenniveau
+      (Einstellung co2_outdoor; dann ohne Integralanteil: voller Volumenstrom 250 ppm darüber). Feuchte, VOC und NOx der Abluft (Platz T3).</p>
+      <p class="l"><b>Rangfolge:</b> 1 Schutz des Geräts (Frost, 1F, Störungen, Min./Max.); 2 CO₂; 3 VOC/NOx; 4 Feuchte auf der Seite, auf der Luftaustausch
+      hilft: Der höchste Bedarf aus 2-4 gewinnt. 5 Feuchte auf der anderen Seite bremst 3 und 4, nie CO₂. Welche Seite das ist, folgt aus der Außenluft
+      (SHT45 an T1 und T3): außen trockener (Heizperiode) - zu feucht erhöht den Volumenstrom, zu trocken bremst ihn; außen feuchter
+      (schwüler Sommer) - zu trocken erhöht, zu feucht bremst; etwa gleich - Feuchte bleibt außen vor. Ohne SHT45 außen gilt die
+      Außenluft als trockener. VOC / NOx brauchen den Gas-Index,
+      der noch nicht berechnet wird. Ein Profil ohne Zielwerte fährt den Volumenstrom seiner Stufe.</p>
+      <div class="row"><button class="primary" onclick="ctlSave()">Speichern</button><button onclick="ctlLoad()">Zurücksetzen</button></div>
+    </div>
+    <div class="card">
+      <h2>Bypass</h2>
+      <div class="grid al">
+        <div><label>Ziel</label><select id="c_bypass_goal"><option value="0">Kühlen</option><option value="1">Wärmen</option></select></div>
+        <div><label>T max (°C)</label><input id="c_bypass_tmax" type="number" step="0.5"></div>
+        <div><label>T min (°C)</label><input id="c_bypass_tmin" type="number" step="0.5"></div>
+        <div><label>Feuchte-Abstand (K)</label><input id="c_bypass_dew_margin" type="number" step="0.1"></div>
+        <div><label>Wärmetauscher</label><select id="c_hx_type"><option value="0">Sensibel (Original)</option><option value="1">Enthalpie (Feuchterückgewinnung)</option></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="c_bypass_dew"> Keine feuchte Außenluft hereinlassen</label>
+      <p class="l"><b>Kühlen:</b> Der Bypass öffnet, wenn die Abluft (T3) über T max liegt und die Außenluft (T1) kühler ist, aber über
+      T min. <b>Wärmen:</b> Er öffnet, wenn die Außenluft wärmer ist als die Abluft und die Abluft unter T max liegt.<br>
+      <b>Feuchteregeln</b> (Schalter oben; brauchen einen SHT45 außen an T1 und in der Abluft an T3):
+      Die Luft durch den offenen Bypass erreicht die Räume etwa mit Außentemperatur, daher bleibt er zu, solange diese weniger als
+      1 K über dem Taupunkt der Raumluft liegt (kalte Kanäle würden nass). Mit einem <b>sensiblen</b> Wärmetauscher (Original) ändert der Bypass
+      nicht, wie viel Wasser hereinkommt: Der Wasserdampf der Außenluft passiert die Platten ohnehin, daher gibt es keine weitere Regel, und die
+      Bedarfsregelung steuert die Feuchte über den Volumenstrom. Ein <b>Enthalpie</b>-Wärmetauscher hält einen Teil des Wassers auf seiner Seite; der offene Bypass
+      lässt dann mehr Wasser herein, wenn die Außenluft feuchter ist (Taupunkt über dem der Raumluft + Abstand: nur wenn die Räume trockener sind als
+      Feuchte min), und weniger, wenn sie trockener ist (nicht, wenn die Räume schon zu trocken sind). Feuchte min kommt aus dem Profil der Stufe.<br>
+      Das Original erlaubt T max 20-30 °C und T min 10-20 °C. Weitere Werte gelten nur, solange dieser Feuchtevergleich funktioniert; sonst hält sich
+      das Gerät an die Grenzen des Originals. Aktuell: <span id="c_bp_live"></span></p>
+      <div class="row"><button class="primary" onclick="ctlSave()">Speichern</button></div>
+    </div>
+  </section>
+  <section data-tab="Sensors" class="hide">
+    <div class="card"><h2>Sensoren</h2><table id="sensors"></table></div>
+    <div class="card avr-only">
+      <h2>Plätze der Sensoranschlüsse</h2>
+      <p class="l">Wo die Platine an jedem Anschluss J30-J34 sitzt. Die Übersicht zeigt ihre Werte dort, und ein SHT45 kann den NTC dieses Platzes ersetzen.</p>
+      <table id="sm_ports"></table>
+      <h2 style="margin-top:14px">Messstellen T1-T4</h2>
+      <p class="l">Der Wert, der angezeigt, gesendet (MQTT, Zigbee) und für die Wärmerückgewinnung verwendet wird. Bypass und Frostschutz nutzen immer den NTC,
+      solange er funktioniert; fällt ein NTC aus, springt der SHT45 seines Platzes ein. Zigbee sendet je Messstelle eine eigene Auswahl (Standard: der SHT45 des
+      Platzes, falls vorhanden); Feuchte, CO₂ und PM2.5 einer Platine gehen über den Zigbee-Endpunkt ihres Platzes hinaus. Der 24-h-Mittelwert SHT45 - NTC zählt nur, solange die Ventilatoren laufen und die
+      Abluft mindestens 8 K wärmer ist als die Außenluft.</p>
+      <table id="sm_pts"></table>
+      <p class="l" id="sm_bal"></p>
+      <h2 style="margin-top:14px">J8-Eingänge</h2>
+      <p class="l">Pin 2 und Pin 4 arbeiten standardmäßig wie beim Original: Gegen +12 V (Pin 1 oder 3) geschlossen setzen sie Stufe 1 / Stufe 3 (3-Stufen-Schalter,
+      Hygrostat; Pin 4 gewinnt). Als 0-10-V-Sensor speisen sie stattdessen die Bedarfsregelung: Pin 2 als CO₂ der Abluft (ersetzt den SCD41),
+      Pin 4 als Feuchte der Abluft (Temperatur vom NTC T3). Pin 7 (0-10 V) gibt den Volumenstrom immer wie Home Assistant vor: 3 V = Stufe 1,
+      6 V = Stufe 2, 9 V = Stufe 3, stufenlos dazwischen; unter 1,5 V fordert er nichts an. Die Spannungen stehen unter „Sensoren“.</p>
+      <table id="sm_j8"></table>
+      <h2 style="margin-top:14px">Anzeige der Fernbedienung</h2>
+      <p class="l">Was die Felder der Fernbedienung zeigen: T1-T4 eine Temperatur (ganze Grad), S1/S2 drei Ziffern in Zweierschritten: Feuchte (%), Volumenstrom (m³/h), Drehzahl (U/min / 10, 182 = 1820 U/min), Wärmerückgewinnung (%), Druck (Pa) oder CO₂ (ppm / 10, 046 = 460 ppm).</p>
+      <div class="grid" id="sm_view"></div>
+      <div class="row" style="margin-top:12px"><button class="primary" onclick="smSave()">Speichern</button><button onclick="smLoad()">Zurücksetzen</button></div>
+    </div>
+  </section>
+  <section data-tab="Maintenance" class="hide">
+    <div class="card">
+      <h2>Wartungszähler</h2>
+      <p class="l">Gezählt in Betriebsstunden des Geräts. „Erledigt“ startet einen Zähler neu.</p>
+      <table id="maint"></table><br>
+      <div class="row"><input id="room" placeholder="Raum (z. B. Bad)" style="max-width:220px"><button onclick="addRoom()">Raumfilter hinzufügen</button></div>
+    </div>
+    <div class="card hide" id="ft">
+      <h2>Ventilatortest</h2>
+      <p class="l">Jeden Ventilator von Hand laufen lassen, um zu hören, wie laut er ist, und Drehzahlen zu finden, die zu meiden sind. <b>Nur bei offenem Gehäuse:</b>
+      Das Gerät beendet den Test, sobald ein Druck über 8 Pa zeigt, dass das Gehäuse geschlossen ist. Er endet auch 10 Minuten
+      nach der letzten Änderung und mit „Stopp“.</p>
+      <div class="row"><span style="min-width:90px">Abluftventilator</span><input type="range" id="ft_ex" min="0" max="100" value="0" oninput="ftMove()"><b id="ft_exv" style="min-width:150px"></b></div>
+      <div class="row"><span style="min-width:90px">Zuluftventilator</span><input type="range" id="ft_sup" min="0" max="100" value="0" oninput="ftMove()"><b id="ft_supv" style="min-width:150px"></b></div>
+      <div class="row"><button class="primary" onclick="ftSend(true)">Start / übernehmen</button><button onclick="ftStop()">Stopp</button></div>
+      <p id="ft_state" class="l"></p>
+    </div>
+    <div class="card hide" id="co2c">
+      <h2>Kalibrierung des CO₂-Sensors</h2>
+      <p class="l">Setzt den CO₂-Regelsensor (SCD41) auf einen bekannten Wert (Forced Recalibration, Datenblatt Abschnitt 3.7.1),
+      z. B. nach dem Einbau oder wenn er unter dem Außenniveau misst. <b>Der Sensor muss in Außenluft sein:</b> in der
+      Zuluft oder an einem offenen Fenster. <b>Vorher 1F oder Aus einstellen:</b> Ein starker Luftstrom stört den Sensor (photoakustische
+      Zelle). Die Ventilatoren bleiben auf dieser Stufe, die Automatiken pausieren. Das Gerät wartet, bis die Messwerte der letzten
+      3 Minuten innerhalb von 20 ppm liegen, und setzt den Sensor dann auf den Referenzwert. Nach 30 min gibt es auf.</p>
+      <div class="row"><span>Referenz</span><input id="co2_ref" type="number" min="300" max="2000" placeholder="Außenniveau aus den Einstellungen" style="max-width:240px"> ppm</div>
+      <div class="row"><span id="co2_btns"></span><button onclick="co2Abort()">Abbrechen</button></div>
+      <p id="co2_state"></p><p id="co2_last" class="l"></p>
+    </div>
+  </section>
+  <section data-tab="Settings" class="hide">
+    <div class="card">
+      <h2>Gerät</h2>
+      <label>Name</label><input id="s_name">
+      <label>Zeitzone (POSIX)</label><input id="s_tz">
+      <label>NTP-Server</label><input id="s_ntp">
+      <div id="s_hw" class="hide"><label>Überläufe der Betriebsstunden des Originals (16-Bit-Zähler, je 65 536 h; werden automatisch gezählt, solange das Modul läuft)</label><input id="s_hours_wraps" type="number" min="0" max="15">
+      <p class="l">Das Original beginnt nach 65 535 h wieder bei 0 h. Beispiel: angezeigt 60 000 h bei einem Gerät, das seit 2012 läuft = 1 Überlauf. Wird bei der Migration ins neue Mainboard übernommen.</p></div>
+      <h2 style="margin-top:16px">MQTT / Home Assistant</h2>
+      <label>Broker (z. B. mqtt://homeassistant.local:1883, leer = aus)</label><input id="s_mqtt_uri">
+      <label>Benutzer</label><input id="s_mqtt_user">
+      <label>Passwort (leer = unverändert)</label><input id="s_mqtt_pass" type="password">
+      <label>Discovery-Präfix</label><input id="s_ha_prefix">
+      <h2 style="margin-top:16px">Updates und Sicherheit</h2>
+      <label>Firmware-Updates</label>
+      <select id="s_update_mode"><option value="0">aus</option><option value="1">benachrichtigen</option><option value="2">automatisch installieren</option></select>
+      <label>Zeitpunkt der automatischen Installation</label><select id="s_update_hour"></select>
+      <label>Automatisches Update, wenn die Kalibrierung nicht laufen kann (Frost)</label>
+      <select id="s_update_frost"><option value="0">auf das nächste Zeitfenster warten (die Kalibrierung prüft die neue Firmware)</option><option value="1">trotzdem installieren, ohne Kalibrierung als Prüfung</option></select>
+      <div id="s_cal" class="hide"><label>Wöchentliche Kalibrierung: Tag und Stunde (das automatische Update läuft in der Stunde davor)</label>
+      <div class="row"><select id="s_cal_day" style="width:48%"></select><select id="s_cal_hour" style="width:48%"></select></div></div>
+      <label><input id="s_allow_unsigned" type="checkbox" style="width:auto"> unsignierte Firmware erlauben (eigene Builds, Installation von einer Adresse)</label>
+      <label><input id="s_https" type="checkbox" style="width:auto"> HTTPS (Port 80 leitet dann um)</label>
+      <p class="l">Zertifikat: <span id="s_tls"></span> · <a href="/api/ca.crt">CA-Zertifikat</a> (einmal als vertrauenswürdige Zertifizierungsstelle importieren)</p>
+      <div id="s_zb" class="hide"><h2 style="margin-top:16px">Zigbee</h2>
+      <label><input id="s_zigbee" type="checkbox" style="width:auto"> Zigbee-Endgerät</label><div id="s_zbitems"></div></div>
+      <br><button class="primary" onclick="saveSettings()">Speichern und neu starten</button>
+      <button onclick="if(confirm('Den Einrichtungsassistenten erneut anzeigen?'))post('/api/wizard',json({done:false})).then(()=>location.reload())">Einrichtungsassistent</button>
+    </div>
+  </section>
+  <section data-tab="Installer" class="hide">
+    <div class="card">
+      <h2>Installateurparameter</h2>
+      <p class="err"><b>Achtung:</b> Das sind die Grundeinstellungen des Installateurs (Volumenströme, Schutzfunktionen, Lüftersteuerung,
+      Kalibrierung). Falsche Werte können das Gerät beschädigen, den Wärmetauscher einfrieren lassen oder die Balance der Lüftung stören.
+      Ändere sie nur, wenn du weißt, was sie bewirken; normalerweise reichen der Einrichtungsassistent und die Seiten „Regelung“ und „Einstellungen“.</p>
+      <p id="ip_blank" class="err hide"><b>Diese Platine läuft mit den Standardwerten</b> (leere Platine oder Einstellungen verloren): Stelle mindestens
+      Variante, Grundvolumenstrom, Stufen, Zuluftanteil und Funkadresse ein und starte dann die Kalibrierung.</p>
+      <label><input id="ip_unlock" type="checkbox" style="width:auto" onchange="ipLock()"> Ich weiß, was ich tue: entsperren</label>
+      <div class="row" style="margin:8px 0"><input id="ip_find" placeholder="Filter" oninput="ipDraw()" style="max-width:260px">
+        <label style="margin-left:12px"><input id="ip_changed" type="checkbox" style="width:auto" onchange="ipDraw()"> nur Werte abweichend vom Standard</label></div>
+      <div style="overflow-x:auto"><table id="ip_tab" class="ip"></table></div>
+      <br><button class="primary" id="ip_save" onclick="ipSave()" disabled>Geänderte Werte speichern</button>
+      <button onclick="ipLoad()">Neu laden</button>
+      <button class="avr-only" onclick="ipAll('def')">Alle auf Standard</button><button id="ip_allorig" class="avr-only" onclick="ipAll('orig')">Alle auf Original-Platine</button>
+      <p class="l">Nicht hier aufgeführt: was die Seiten „Regelung“ (Bedarfsregelung, Profile, Bypass-Grenzen und -Ziel, Taupunkt, Wärmetauscher),
+      „Sensoren“ (Sensorplätze) und „Einstellungen“ (Kalibriertag und -stunde) einstellen. Werte werden sofort im AVR gespeichert (EEPROM). Werte außerhalb des Bereichs des Originals werden als „force“ gesendet, wo der AVR einen weiteren technischen Bereich erlaubt. ↺ merkt einen Wert zum Speichern vor: zurück auf den Standard oder auf den von der Original-Platine gelesenen Wert
+      (gespeichert bei der Migration). „Alle auf Standard“ lässt die Funkadresse unberührt. Eine Sicherung vor Änderungen: Seite „Sicherung“.</p>
+    </div>
+  </section>
+  <section data-tab="Installer" class="hide" id="gwt_sec">
+    <div class="card">
+      <h2>Gateway-Test</h2>
+      <p>Testet den Gateway-Betrieb (der XIAO allein zwischen Fernbedienung und einem Original-Mainboard) auf dieser Platine: Der XIAO
+      startet im Gateway-Betrieb neu, der AVR antwortet auf seiner Verbindung wie das Original-Mainboard (Modbus, 4800 Baud, dieselben
+      Register wie für die Fernbedienung). Der AVR steuert das Gerät weiter selbst; die Fernbedienung bleibt am AVR.</p>
+      <p class="l">Während er läuft: keine Zigbee-/Home-Assistant-Volumenströme der Bedarfsregelung, die XIAO-Verbindung des AVR gilt als verloren.
+      Das Gateway stellt die Uhr des AVR und kann Zeitprogramme über Mitternacht starten wie bei einem Original.
+      <b>Ende:</b> Schaltfläche oder jeder Neustart des XIAO (Stromausfall, Firmware-Update). Der XIAO setzt den AVR dann zurück: Die Ventilatoren
+      stehen für die Startverzögerung, und die Stufe nach dem Einschalten gilt.</p>
+      <p><b>Fernbedienung am Gateway (optional):</b> Das Kabel des Funkmoduls von J9 abziehen und an
+      J17 und J13 anschließen, die Datenleitungen jeweils über einen 1-kΩ-Widerstand (dieselben XIAO-Pins wie im Gateway-Betrieb):</p>
+      <table class="ip"><tr><th>Kabel des Funkmoduls (Pin an J9)</th><th>an</th><th>Hinweis</th></tr>
+        <tr><td>1 Versorgung +12 V</td><td>J13 Pin 1 (+12 V)</td><td>J13 ist nicht abgesichert (J9 hat einen PTC 200 mA); JP1 geschlossen</td></tr>
+        <tr><td>3 RxD Funkmodul (TxD Mainboard)</td><td>1 kΩ → J17 Pin 7 (D8)</td><td>GPIO 19, TX des XIAO</td></tr>
+        <tr><td>5 TxD Funkmodul (RxD Mainboard)</td><td>1 kΩ → J17 Pin 6 (D9)</td><td>GPIO 20, RX des XIAO</td></tr>
+        <tr><td>7 GND</td><td>J17 Pin 8 (GND)</td><td></td></tr></table>
+      <p class="l">4800 Baud 8N1. J17 ist nicht geschützt und nicht 5-V-tolerant: Die 1 kΩ begrenzen den Strom in seine Schutzdioden, falls das Funkmodul
+      mehr als 3,3 V treibt; miss vorher seinen Ruhepegel an Pin 5. Ohne diese Verdrahtung bleibt die Fernbedienung an J9,
+      und der AVR antwortet ihr direkt.</p>
+      <button id="gwt_on" onclick="gwTest(1)">Gateway-Test starten</button>
+      <button id="gwt_off" onclick="gwTest(0)">Gateway-Test beenden</button>
+    </div>
+  </section>
+  <section data-tab="Notifications" class="hide">
+    <div class="card">
+      <h2>E-Mail-Benachrichtigungen</h2>
+      <p class="l">SMTP über TLS (Port 465). Eine Mail zu einem Firmware-Problem enthält einen vorausgefüllten GitHub-Issue-Link.</p>
+      <label><input id="n_enabled" type="checkbox" style="width:auto"> E-Mails senden</label>
+      <label>SMTP-Server</label><input id="n_host" placeholder="smtp.example.org">
+      <label>Port</label><input id="n_port" type="number" value="465">
+      <label>Benutzer</label><input id="n_user">
+      <label>Passwort (leer = unverändert)</label><input id="n_pass" type="password">
+      <label>Absenderadresse</label><input id="n_from">
+      <label>Empfänger (durch Komma getrennt)</label><input id="n_to">
+      <h2 style="margin-top:16px">Webhook (ntfy und andere)</h2>
+      <p class="l">Dieselben Ereignisse als HTTP-POST. <b>ntfy</b>: Adresse des Topics, z. B. https://ntfy.sh/mein-geheimes-topic oder ein eigener
+      Server; Titel, Priorität und Tags gehen als Header (Störungen und offline mit Priorität high). <b>JSON</b>: Body
+      {"device","event","title","urgent","message"} für andere Dienste (z. B. eine Home-Assistant-Webhook-Automation).</p>
+      <label><input id="n_hook_on" type="checkbox" style="width:auto"> an den Webhook senden</label>
+      <label>Adresse (http:// oder https://)</label><input id="n_hook_url" placeholder="https://ntfy.sh/topic">
+      <label>Format</label><select id="n_hook_format"><option value="ntfy">ntfy</option><option value="json">JSON</option></select>
+      <label>Zugriffstoken (Authorization: Bearer; leer = unverändert)</label><input id="n_hook_token" type="password">
+      <h2 style="margin-top:16px">Ereignisse</h2>
+      <label><input id="n_on_fault" type="checkbox" style="width:auto"> Störungen des Geräts</label>
+      <label><input id="n_on_offline" type="checkbox" style="width:auto"> Gerät antwortet 10 min nicht</label>
+      <label><input id="n_on_maint" type="checkbox" style="width:auto"> Wartung fällig</label>
+      <label><input id="n_on_update" type="checkbox" style="width:auto"> Firmware-Probleme (mit Issue-Link)</label>
+      <label><input id="n_on_report" type="checkbox" style="width:auto"> regelmäßige Statusmail (Filter, Wartungszähler, Kalibrierung)</label>
+      <label>Intervall der Statusmail (Tage)</label><input id="n_report_days" type="number" min="1" max="365">
+      <p id="n_err" class="err"></p>
+      <div class="row"><button class="primary" onclick="saveNotify()">Speichern</button><button onclick="post('/api/notify/test')">Testnachricht senden</button></div>
+    </div>
+  </section>
+  <section data-tab="Backups" class="hide">
+    <div class="card">
+      <h2>Sicherung</h2>
+      <p class="l">Bei jeder Änderung einer Einstellung wird automatisch eine neue Version gespeichert (die letzten 2). Lade ältere Stände herunter, um sie aufzubewahren.</p>
+      <div class="row"><button onclick="dl('/api/backup',bkName())">Aktuelle herunterladen</button>
+      <button onclick="dl('/api/backup?secrets=1',bkName())">… mit Passwörtern</button></div>
+      <table id="versions"></table>
+    </div>
+    <div class="card">
+      <h2>Wiederherstellen</h2>
+      <p class="l">WLAN, Einstellungen, Tokens und die Einstellungen des Geräts. Danach folgt eine Kalibrierung: regulär mit Kalibrierdaten, sonst eine Erstkalibrierung.</p>
+      <label><input type="checkbox" id="skipcal"> Kalibrierdaten der Sicherung nicht übernehmen (anderes Gerät, neue Ventilatoren oder Filter)</label>
+      <input type="file" accept=".json" onchange="restoreFile(this)">
+    </div>
+    <div class="card" id="capcard">
+      <h2>Mitschnitt des Original-Mainboards</h2>
+      <p class="l">Nur im Gateway-Betrieb. Liest interne Werte des Originals (Sollwerte, Drücke, Integratoren, Zustand)
+      in Blöcken zu 12 Registern wie die Fernbedienung und speichert sie im Modul (bis 200 KB, etwa 20 min bei
+      1 s mit den Standardblöcken). Der Download ist eine Textdatei im Format des alten Teensy-Logs.</p>
+      <div id="capst"></div>
+      <label>Blöcke (Bit i = gepackt 0x0400 + 12·i; 0x347 = Standard, 0xFFFF = ganzer Variablenbereich)</label><input id="cap_mask" value="0x347">
+      <label>Intervall (s)</label><input id="cap_iv" value="1" type="number" min="1">
+      <label>Grenze (Minuten, 0 = bis voll)</label><input id="cap_min" value="0" type="number" min="0">
+      <label><input type="checkbox" id="cap_cal" style="width:auto"> auf die nächste Kalibrierung warten (mit der Fernbedienung starten), 2 min danach stoppen</label>
+      <div class="row"><button class="primary" onclick="capCmd({start:1,mask:$('cap_mask').value,interval:$('cap_iv').value,minutes:$('cap_min').value,calibration:$('cap_cal').checked?1:0})">Start</button>
+      <button onclick="capCmd({stop:1})">Stopp</button>
+      <button onclick="dl('/api/capture/log','p300-capture.txt')">Herunterladen</button>
+      <button onclick="if(confirm('Den Mitschnitt löschen?'))capCmd({clear:1})">Löschen</button></div>
+    </div>
+  </section>
+  <section data-tab="Update" class="hide">
+    <div class="card">
+      <h2>Firmware</h2>
+      <div id="upd"></div><br>
+      <div class="row"><button onclick="post('/api/update/check').then(()=>setTimeout(loadUpdate,4000))">Jetzt prüfen</button>
+      <button class="primary" onclick="if(confirm('Die neueste Version jetzt installieren? Das Modul startet in seine Update-Firmware neu; Weboberfläche und MQTT sind etwa eine Minute weg.'))post('/api/update/install')">Installieren</button></div>
+      <p class="l">Während die Update-Firmware lädt, läuft die Lüftung weiter. Besteht die neue Version ihre Prüfung nicht, wird die vorherige wieder geladen.</p>
+    </div>
+    <div class="card">
+      <h2>Von einer Adresse installieren</h2>
+      <p class="l">Eigener Build oder eine Datei in deinem Netz (z. B. <code>python3 -m http.server</code>): Das Modul startet in seine Update-Firmware neu und lädt das
+      Image von dort. Braucht „unsignierte Firmware erlauben“ in den Einstellungen. Mit dem SHA-256 wird der Inhalt geprüft.</p>
+      <label>Adresse (http:// oder https://)</label><input id="fw_url" placeholder="http://192.168.1.10:8000/p300-esp.bin">
+      <label>SHA-256 (optional, 64 Hexziffern)</label><input id="fw_sha"><br><br>
+      <button onclick="installUrl()">Installieren</button>
+    </div>
+  </section>
+  <section data-tab="Access" class="hide">
+    <div class="card">
+      <h2>API-Tokens</h2>
+      <table id="tokens"></table>
+      <label>Name</label><input id="t_name" placeholder="z. B. homeserver">
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" class="sc" value="1" checked style="width:auto"> lesen</label>
+        <label><input type="checkbox" class="sc" value="2" style="width:auto"> steuern</label>
+        <label><input type="checkbox" class="sc" value="4" style="width:auto"> konfigurieren</label>
+        <label><input type="checkbox" class="sc" value="8" style="width:auto"> admin</label>
+      </div><br>
+      <button onclick="newToken()">Token anlegen</button>
+      <p id="t_new"></p>
+    </div>
+    <div class="card">
+      <h2>WLAN</h2>
+      <label>Netz</label><input id="w_ssid">
+      <label>Passwort</label><input id="w_pass" type="password">
+      <label>Antenne</label><select id="w_ant"><option value="0">auf dem XIAO-Modul</option><option value="1">externe Antenne an der U.FL-Buchse</option></select><br><br>
+      <button onclick="wifi2()">Speichern und neu starten</button> <button onclick="antOnly()">Nur die Antenne ändern</button>
+    </div>
+    <div class="card row"><button onclick="logout()">Abmelden</button>
+      <button onclick="if(confirm('Das Modul neu starten?'))post('/api/restart')">Neu starten</button></div>
+  </section>
+</div>
+<p id="msg" class="err"></p>
+</main>
+<script>
+const LEVELS=["Aus","1F","1","2","3"],LEVEL_TIPS=["Ventilatoren aus (Standby)","Feuchteschutz: 36 min Stufe 1, dann 24 min aus, im Wechsel","Stufe 1: niedrig, z. B. nachts oder bei Abwesenheit","Stufe 2: Normalbetrieb","Stufe 3: hoch, z. B. zum Stoßlüften nach dem Kochen oder mit Gästen"],TABS=["Overview","Control","Sensors","Maintenance","Notifications","Settings","Installer","Backups","Update","Access"];
+/* visible names of the tabs; the keys stay the ids of the sections (data-tab) */
+const TABN={Overview:"Übersicht",Control:"Regelung",Sensors:"Sensoren",Maintenance:"Wartung",Notifications:"Benachrichtigungen",Settings:"Einstellungen",Installer:"Installateur",Backups:"Sicherung",Update:"Update",Access:"Zugang"};
+let token="",S={},timer;try{token=localStorage.getItem("p300token")||""}catch(e){}
+{const m=location.hash.match(/token=([^&]+)/);if(m){token=decodeURIComponent(m[1]);try{localStorage.setItem("p300token",token)}catch(e){}history.replaceState(null,"",location.pathname)}}
+const $=id=>document.getElementById(id),show=(id,on)=>$(id).classList.toggle("hide",!on);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function msg(t,ok){$("msg").textContent=t||"";$("msg").className=ok?"ok":"err"}
+async function api(path,opt={}){opt.headers=Object.assign({},opt.headers,token?{Authorization:"Bearer "+token}:{});
+  const r=await fetch(path,opt);if(r.status==401){show("app",false);show("login",true);throw new Error("Anmeldung erforderlich")}
+  if(!r.ok){let e=r.status;try{e=(await r.json()).error}catch(x){}throw new Error(e)}return r}
+const form=o=>({method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(o)});
+async function post(p,o){try{const r=await api(p,o||{method:"POST"});const j=await r.json();if(j.restart)restarting();else msg("Erledigt",true);return j}catch(e){msg(e.message)}}
+function restarting(){msg("Neustart …",true);setTimeout(()=>location.reload(),8000)}
+function save(){try{localStorage.setItem("p300token",token)}catch(e){}}
+async function setup(){try{const r=await (await api("/api/setup",{method:"POST"})).json();token=r.token;save();
+  $("newtok").innerHTML="Admin-Token: <code>"+esc(r.token)+"</code><br><button class='primary' onclick='boot()'>Ich habe den Token gespeichert: weiter</button>"}catch(e){msg(e.message)}}
+function wifi2(){if(confirm("Netz ändern und neu starten?"))post("/api/wifi",form({ssid:$("w_ssid").value,password:$("w_pass").value,antenna:$("w_ant").value}))}
+function antOnly(){if(confirm("Antenne umschalten und neu starten? Bei falscher Wahl ist das Modul danach eventuell nicht mehr erreichbar (dann: Taste SW1 10 s halten, neu einrichten)."))post("/api/settings",json({antenna:+$("w_ant").value}))}
+function login(){token=$("tok").value.trim();save();show("login",false);boot()}
+function logout(){token="";save();location.reload()}
+const cmd=(k,v)=>post("/api/set",form({key:k,value:v})).then(()=>setTimeout(poll,1500));
+const setLevel=l=>post("/api/level",form({level:l})).then(()=>setTimeout(poll,1500));
+const bkName=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return `p300-backup-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`};
+async function dl(path,name){try{const b=await (await api(path)).blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()}catch(e){msg(e.message)}}
+function restoreFile(inp){const f=inp.files[0];if(!f||!confirm(f.name+" wiederherstellen? Das Modul startet neu."))return;
+  const sc=inp.closest("section").querySelector("#skipcal");
+  f.text().then(t=>post("/api/backup"+(sc&&sc.checked?"?skip_cal=1":""),{method:"POST",headers:{"Content-Type":"application/json"},body:t}))}
+const fmt=(v,u)=>v===null||v===undefined?"–":v+(u?" "+u:"");
+async function poll(){try{const s=S=await (await api("/api/status")).json();
+  $("st").textContent=s.online?stDe(s.state_text):(document.body.classList.contains("gw")?"Das Gerät ist ausgeschaltet oder antwortet nicht: letzte Werte":"keine Antwort vom Gerät");
+  document.body.classList.toggle("offline",!s.online);
+  $("levels").innerHTML=LEVELS.map((n,i)=>`<button class="${s.level===i?"on":""}" onclick="setLevel(${i})" title="${LEVEL_TIPS[i]}">${n}</button>`).join("");
+  $("summer").classList.toggle("on",s.summer);$("hactl").classList.toggle("on",!!s.ha_control);$("kindle").classList.toggle("on",!!s.kindling);$("kindle_box").style.display=I.kindle&&I.mode=="avr"?"":"none";
+  $("hactl").textContent=s.ha_control&&s.ha_flow!=null?`HA-Steuerung · ${s.ha_flow} m³/h`:"HA-Steuerung";
+  co2Show(s);ctlLive();pollSensors()}catch(e){msg(e.message)}}
+let R=null;
+const PLACES=["Außenluft","Zuluft","Abluft","Fortluft"];
+const n1=v=>v==null?"–":(+v).toFixed(1);
+/* memory and file sizes: bytes below 1 KB, then KB with one decimal below 10 KB, MB from 1 MB */
+const fmtB=n=>n==null?"–":n<1024?n+" Byte":n<10240?(n/1024).toFixed(1)+" KB":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB";
+function place(i,extra){const a=R&&R.air,p=a&&a.places[i],t=S["t"+(i+1)];if(!p)return `<div class="v">${fmt(t,"°C")}</div>`;
+  const o=[];if(p.rh!=null)o.push(`<b>${n1(p.rh)}</b> %RH`);if(p.co2!=null)o.push(`<b>${p.co2}</b> ppm CO₂`);if(p.pm25!=null)o.push(`<b>${p.pm25}</b> µg/m³ PM2.5`);
+  if(p.voc_raw!=null)o.push(p.sgp_wait?"VOC/NOx: wärmt auf":(p.voc!=null?`VOC <b>${p.voc}</b> · NOx <b>${p.nox??"–"}</b> <span class="l">(Index)</span>`:`VOC ${p.voc_raw} · NOx ${p.nox_raw} <span class="l">(roh, Index nach 45 s)</span>`));
+  const alt=p.src=="sht"?(p.ntc!=null?"NTC "+n1(p.ntc):""):(p.sht!=null?"SHT45 "+n1(p.sht):"");
+  return `<div class="v">${fmt(t,"°C")}</div><div class="l">${p.src=="sht"?"SHT45":"NTC"}${p.port>=0?" · J3"+p.port:""}${alt?" · "+alt:""}</div>`+
+   (extra||[]).concat(o).map(x=>`<div>${x}</div>`).join("")}
+function item(re){const i=R&&R.items.find(x=>re.test(x.name));return i?i.value:null}
+/* graphic in pixels of the real boxes: exchanger as hexagon in the middle, the lines leave T3/T2 at the upper eighth
+ * and T1/T4 at the lower eighth of their box and end in the middle of the slants */
+function airLines(){const g=$("airsvg");if(!g||!g.getBoundingClientRect().width)return;const c=g.getBoundingClientRect(),W=c.width,H=c.height;
+  g.setAttribute("viewBox",`0 0 ${W} ${H}`);const cx=W/2,cy=H/2,hw=Math.min(W*0.15,H*0.4),sl=H*0.2,sd=H*0.165; /* sd: half of the straight sides, 1.5 x (closer to the original shape, user 11.12.2026) */
+  $("hexg").setAttribute("points",[[cx,cy-sd-sl],[cx+hw,cy-sd],[cx+hw,cy+sd],[cx,cy+sd+sl],[cx-hw,cy+sd],[cx-hw,cy-sd]].map(p=>p.join(",")).join(" "));
+  const mx=hw/2,my=sd+sl/2;
+  [[3,-1,-1],[2,1,-1],[1,-1,1],[4,1,1]].forEach(([k,sx,sy])=>{const b=$("z"+k).getBoundingClientRect();
+    const x=(sx<0?b.right:b.left)-c.left,y=(sy<0?b.top+b.height/8:b.bottom-b.height/8)-c.top;
+    $("ln"+k).setAttribute("d",`M${x} ${y} L${cx+sx*mx} ${cy+sy*my}`)})}
+addEventListener("resize",airLines);
+function airShow(){if(!S)return;const s=S,a=R&&R.air;
+  const fan=(f,r)=>[`<b>${fmt(f,"m³/h")}</b> · ${fmt(r,"U/min")}`];
+  /* side: end of the item name of the SDP810 (device_avr.c SDPN) */
+  const pa=side=>{const i=R&&R.items.find(x=>/Pa$/.test(x.value)&&new RegExp(side+"$").test(x.name));return i?`<span class="l">Druck ${side}seite</span> <b>${esc(i.value)}</b> <span class="l">${esc(i.name.split(" ")[0])}</span>`:I&&I.mode=="gateway"?"":`<span class="l">Druck ${side}seite –</span>`};
+  $("zp1").innerHTML=pa("Abluft");$("zp2").innerHTML=pa("Zuluft");
+  $("z1").innerHTML=`<div class="l">T1 · Außenluft herein</div>`+place(0);
+  $("z3").innerHTML=`<div class="l">T3 · Abluft aus den Räumen</div>`+place(2);
+  $("z2").innerHTML=`<div class="l">T2 · Zuluftventilator, in die Räume</div>`+place(1,fan(s.flow_supply,s.rpm_supply));
+  $("z4").innerHTML=`<div class="l">T4 · Fortluftventilator, nach außen</div>`+place(3,fan(s.flow_exhaust,s.rpm_exhaust));
+  $("zbp").innerHTML=`<span class="l">Bypass</span><span class="v">${s.bypass_open?"offen":"zu"}</span>`+
+   (s.bypass_tmin!=null?`<span class="l">Grenzen ${s.bypass_tmin} / ${s.bypass_tmax} °C</span>`:"");
+  /* lines: orange = warmer than the middle of outdoor (T1) and extract air (T3), blue = colder; swap in summer */
+  const mid=s.t1!=null&&s.t3!=null?(s.t1+s.t3)/2:null;
+  [1,2,3,4].forEach(k=>{const t=s["t"+k],w=mid==null||t==null?(k==2||k==3):t>mid;$("ln"+k).setAttribute("stroke",w?"#e07a1f":"#3b82f6")});
+  setTimeout(airLines,0);
+  $("zhx").innerHTML=`<div class="l">Wärmerückgewinnung</div>`+(s.hr_supply==null?`<div class="v">–</div>`:
+   `<div><span class="v">${s.hr_supply} %</span> <span class="l">Zuluft</span></div><div><span class="v">${s.hr_extract} %</span> <span class="l">Abluft</span></div>`);
+  const m=a&&a.mcu||{};
+  const v=[["Fehler",s.error_code?"Error "+String(s.error_code).padStart(2,"0"):"–"],["Kalibrierung",calDe(s.calibration)],["Zeitprogramm",s.program_running?"läuft":"–"],
+    ["Betriebsstunden",fmt(s.hours,"h")],["Service in",fmt(s.service_left_h,"h")],["ESP32-C6",(m.esp==null?"–":n1(m.esp)+" °C")+(I&&I.firmware?`<div class="l">${esc(I.firmware)}</div>`:"")+(m.esp_heap?`<div class="l">${fmtB(m.esp_heap)} frei, min. ${fmtB(m.esp_heap_min)}</div>`:"")+(m.esp_uptime!=null?`<div class="l">Laufzeit ${upT(m.esp_uptime)}</div>`:"")],
+    ["AVR",(m.avr==null?"–":n1(m.avr)+" °C")+(I&&I.avr_fw&&I.avr_fw.version?`<div class="l">${esc(I.avr_fw.version)}</div>`:(infoAgain(),""))+(m.avr_ram_free?`<div class="l">${fmtB(m.avr_ram_free)} RAM nie benutzt</div>`:"")+(m.avr_uptime!=null?`<div class="l">Laufzeit ${upT(m.avr_uptime)}</div>`:"")]];
+  const wq=s.wifi_rssi?sigBars(s.wifi_rssi>=-55?4:s.wifi_rssi>=-65?3:s.wifi_rssi>=-75?2:s.wifi_rssi>=-85?1:0)+`<div class="l">${s.wifi_rssi} dBm</div>`:"–",
+    zq=s.zb_lqi>=0?sigBars(s.zb_lqi>=150?4:s.zb_lqi>=100?3:s.zb_lqi>=60?2:s.zb_lqi>=30?1:0)+`<div class="l">LQI ${s.zb_lqi}</div>`:"–";
+  const sq=(n,q)=>`<div style="display:inline-block;margin-right:18px;vertical-align:top;text-align:center"><div class="l">${n}</div><div style="white-space:nowrap;margin-top:3px;text-align:center">${q}</div></div>`;
+  v.push(["",sq("WLAN",wq)+sq("Zigbee",zq)]);
+  $("values").innerHTML=v.map(x=>x[0]===""?`<div>${x[1]}</div>`:`<div><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join("");
+  const f=R?R.items.filter(i=>i.state=="fault"):[];
+  $("faults").innerHTML=f.length?`<p class="err" style="margin:10px 0 0">`+f.map(i=>esc(i.name)+": "+esc(i.value)+(i.info?" ("+esc(i.info)+")":"")).join("<br>")+"</p>":""}
+/* state and calibration come in English (Home Assistant / MQTT keep them, user 13.12.2026): German for the page */
+const STDE={test:"Test",normal:"normal","frost protection":"Frostschutz",calibration:"Kalibrierung","weekly calibration":"wöchentliche Kalibrierung",
+ "not calibrated":"nicht kalibriert","fan fault":"Ventilatorstörung","frost: fans off":"Frost: Ventilatoren aus",SOS:"SOS","calibration failed":"Kalibrierung fehlgeschlagen",
+ "supply air too cold":"Zuluft zu kalt",off:"aus","summer mode":"Nachtkühlung",unknown:"unbekannt"};
+function stDe(t){return STDE[t]??t}
+function calDe(c){if(c==null)return "–";const W={none:"keine",failed:"fehlgeschlagen",ok:"ok",running:"läuft","low point":"unterer Punkt","high point":"oberer Punkt",
+ "closing bypass":"Bypass schließt","pre-run":"Vorlauf","rest (zero point)":"Ruhe (Nullpunkt)","approaching point":"Anfahren des Punkts",regulating:"Regeln"};
+ return String(c).split(/(: |, )/).map(p=>W[p]??p).join("")}
+/* uptime as dd:hh:mm:ss (user 11.12.2026) */
+function upT(t){const z=v=>String(v).padStart(2,"0");return [Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60].map(z).join(":")}
+/* signal strength as 4 bars (overview) */
+function sigBars(n){return `<span class="sig">`+[1,2,3,4].map(k=>`<i style="height:${k*25}%"${k<=n?' class="on"':""}></i>`).join("")+"</span>"}
+/* installer page (/api/params): all AVR configuration values with default and limits (lib/protocol.h CFG_*) */
+/* only what no other page sets: Control (demand, profiles, bypass goal / limits / dew point, exchanger), Sensors
+ * (sensor map, remote view), Settings (calibration day / hour) are left out (user 11.12.2026) */
+const IPG=[["Original P300",[
+  [0,"Variante","","0 = AP300, 1 = AP450"],[1,"Grundvolumenstrom","m³/h","Abluft-Volumenstrom auf Stufe 2"],[2,"Stufe 1","% vom Grundwert"],[3,"Stufe 3","% vom Grundwert"],[4,"Zuluftanteil","% der Abluft"],
+  [7,"Bypass eingebaut","","0/1"],[10,"Laufzeit Bypassmotor","s"],
+  [11,"Frost ein (T4 unter)","°C",null,10],[12,"Frost aus (T4 über)","°C",null,10],[13,"Frostverzögerung","s","Original 5400 s = 90 min"],[14,"Frost Zuluft min.","U/min"],[15,"Frost Abluft min.","U/min"],
+  [16,"Zuluft zu kalt (T2 unter)","°C","Ventilatoren aus",10],[17,"Zuluft kalt: aus für","min"],
+  [18,"Vorheizregister eingebaut","","0/1"],[19,"Vorheizregister frei (T1 unter)","°C","Original 0 °C",10],[82,"Vorheizregister Ziel T2","°C","Original 16 °C, Stufen 0–10 alle 255 s",10],[21,"Vorheizregister Zuluft min.","U/min","Original 1300"],
+  [22,"Referenzdrehzahl Abluft","U/min","Stufe 2 ohne Kalibrierung"],[23,"Referenzdrehzahl Zuluft","U/min"],
+  [29,"Filterwarnung","%"],[30,"Summer","","0/1"],[37,"wöchentliche Kalibrierung","","0/1 (Tag und Stunde: Seite „Einstellungen“)"],[40,"Zeitprogramme","","0/1"],
+  [41,"Funkadresse","","Original Reg 5/6; 64250 = unbekannt"],[42,"Feuerstätte","","1: bei Frost 4 h aus statt Zuluft drosseln; 0 keine, 4 Werkseinstellung"],[83,"Anheizhilfe","min","Abluft aus, Zuluft mind. Stufe 2 (optional gebaut)"],[43,"Standby","h"]]],
+ ["Zusätzliche Parameter",[
+  [5,"Stufe nach dem Einschalten","","0 aus, 1-3 = Stufe 1-3 (bis Fernbedienung, Programm oder XIAO eine setzen)"],[47,"Startverzögerung","s","Ventilatoren aus nach dem Einschalten"],[6,"Zeitlimit XIAO-Verbindung","s","0 = Anforderung beibehalten"],
+  [31,"Summer-Wiederholung","min","0 = einmal"],[36,"Meldeintervall","ms"],
+  [24,"Lüfter Vorsteuerung","PWM/1000 U/min"],[25,"Lüfter Kp","PWM/1000 U/min"],[26,"Lüfter Ki","PWM/1000 U/min·s"],[27,"Lüfter min. Ausgang","0-255","der Lüfter braucht 10 %"],[28,"Lüfter max. Drehzahl","U/min"],
+  [32,"Druckquelle","","0 auto, 1 SDP810, 2 J7, 3 keine"],[33,"Kalibrierung Δp hoch","Pa",null,10],[34,"Kalibrierung Δp niedrig","Pa",null,10],[35,"SDP810 invertieren","","Bit 0 Abluft, Bit 1 Zuluft"],
+  [44,"CO₂-Grundlinienkorrektur","","0/1"],[45,"CO₂-Außenniveau","ppm"],[46,"Anschluss des CO₂-Regelsensors","","-1 = erster SCD41"]]]];
+/* gateway mode: the values the original mainboard holds (device_gateway.c, GWP) */
+const IPG_GW=[["Original P300 (Register des Original-Mainboards)",[[0,"Variante","","0 = AP300, 1 = AP450; nur lesen (Schreiben setzt das Original zurück)"],[1,"Grundvolumenstrom","m³/h","Abluft-Volumenstrom auf Stufe 2 (Reg 1)"],
+  [8,"Bypass T max","°C","Abluft darüber: Bypass öffnet (Reg 14)",10],[9,"Bypass T min","°C","Außenluft darunter: Bypass bleibt zu (Reg 15)",10],
+  [42,"Feuerstätte","","0 keine, 1 Feuerstätte, 4 Werkseinstellung (Reg 13)"],[43,"Standby","h","nach dem Ausschalten (Reg 42)"],
+  [41,"Funkadresse","","nur lesen (Reg 5/6)"],[22,"Referenzdrehzahl Abluft","U/min","der letzten Kalibrierung; nur lesen (Reg 43)"],[23,"Referenzdrehzahl Zuluft","U/min","nur lesen (Reg 44)"]]]];
+const IP_ELSEWHERE=[8,9,38,39,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77];
+let IP=null;
+const ipDiv=d=>d||1,ipFmt=(v,d)=>v==null?"":(v/ipDiv(d)).toString();
+async function ipLoad(){try{IP=await (await api("/api/params")).json();show("ip_blank",!!IP.defaults);ipDraw()}
+  catch(e){IP=null;$("ip_tab").innerHTML=`<tr><td class="l">${e.message}</td></tr>`}}
+function ipLock(){const u=$("ip_unlock").checked;document.querySelectorAll("#ip_tab input").forEach(e=>e.disabled=!u||!!e.dataset.ro);$("ip_save").disabled=!u}
+function ipDraw(){if(!IP)return;const P={};IP.params.forEach(p=>P[p[0]]=p);const f=($("ip_find").value||"").toLowerCase(),oc=$("ip_changed").checked,seen={};
+  const O={};(IP.original||[]).forEach(([i,v])=>O[i]=v);const ho=!!IP.original;
+  let h=`<tr><th>Parameter</th><th>Wert</th><th>Standard</th>${ho?"<th>Original</th>":""}<th>Bereich</th><th>Hinweis</th></tr>`;
+  const row=([id,n,u,note,d])=>{const p=P[id];seen[id]=1;if(!p)return"";if(f&&!(n+" "+(note||"")).toLowerCase().includes(f))return"";
+    if(oc&&p.length>2&&p[1]==p[2])return"";const rg=p.length>2?`${ipFmt(p[3],d)} … ${ipFmt(p[4],d)}`+((p[5]!=p[3]||p[6]!=p[4])?` (über das Original hinaus: ${ipFmt(p[5],d)} … ${ipFmt(p[6],d)})`:""):"";
+    return `<tr data-id="${id}" data-d="${d||1}"${p.length>2&&p[2]!=null&&p[1]!=p[2]?' class="chg"':""}><td>${n}${u?` <span class="l">(${u})</span>`:""}</td>
+      <td><input type="number" step="any" value="${ipFmt(p[1],d)}" data-v="${p[1]}"${IP.gateway&&p.length<=2?' data-ro="1" disabled':""} style="width:110px" oninput="this.closest('tr').classList.add('edit')"></td>
+      <td>${p.length>2&&p[2]!=null?ipFmt(p[2],d):""}${p.length>2&&p[2]!=null&&p[1]!=p[2]?` <a href="#" title="zurück auf den Standard" onclick="ipDef(${id});return false">↺</a>`:""}</td>
+      ${ho?`<td>${O[id]===undefined?"":ipFmt(O[id],d)+(O[id]!=p[1]?` <a href="#" title="Wert der Original-Platine übernehmen" onclick="ipOrig(${id});return false">↺</a>`:"")}</td>`:""}<td class="l">${rg}</td><td class="l">${note||""}</td></tr>`};
+  (IP.gateway?IPG_GW:IPG).forEach(([g,items])=>{const r=items.filter(x=>x[0]!=83||I.kindle).map(row).join("");if(r)h+=`<tr><th colspan="${ho?6:5}" class="g">${g}</th></tr>`+r});
+  const rest=IP.params.filter(p=>!seen[p[0]]&&!IP_ELSEWHERE.includes(p[0])).map(p=>row([p[0],"Wert "+p[0],"",""])).join("");if(rest)h+=`<tr><th colspan="${ho?6:5}" class="g">Sonstige</th></tr>`+rest;
+  $("ip_tab").innerHTML=h;ipLock()}
+function ipSetRaw(id,raw){const tr=document.querySelector(`#ip_tab tr[data-id="${id}"]`);if(!tr||!$("ip_unlock").checked){msg("Erst entsperren");return}
+  tr.querySelector("input").value=raw/ +tr.dataset.d;tr.classList.add("edit")}
+function ipAll(w){if(!IP||!$("ip_unlock").checked){msg("Erst entsperren");return}
+  if(w=="orig"){if(!IP.original){msg("Kein Abbild der Original-Platine gespeichert");return}IP.original.filter(([i])=>!IP_ELSEWHERE.includes(i)).forEach(([i,v])=>ipSetRaw(i,v))}
+  else IP.params.forEach(p=>{if(p.length>2&&p[2]!=null&&p[1]!=p[2]&&p[0]!=41&&!IP_ELSEWHERE.includes(p[0]))ipSetRaw(p[0],p[2])});
+  msg("Gelb markiert; prüfen und speichern",true)}
+function ipDef(id){const p=IP.params.find(x=>x[0]==id);if(p)ipSetRaw(id,p[2])}
+function ipOrig(id){const o=(IP.original||[]).find(x=>x[0]==id);if(o)ipSetRaw(id,o[1])}
+async function ipSave(){if(!IP||!$("ip_unlock").checked)return;const ch=[];
+  document.querySelectorAll("#ip_tab tr[data-id]").forEach(tr=>{const i=tr.querySelector("input"),id=+tr.dataset.id,raw=Math.round(+i.value*+tr.dataset.d);
+    if(i.value!==""&&raw!=+i.dataset.v)ch.push([id,raw,tr.cells[0].textContent.trim()])});
+  if(!ch.length){msg("Nichts geändert",true);return}
+  const P={};IP.params.forEach(p=>P[p[0]]=p);
+  const out=ch.filter(([id,v])=>P[id].length>2&&(v<P[id][3]||v>P[id][4]));
+  if(!confirm(`${ch.length} Installateurwert(e) ändern?\n\n`+ch.map(c=>"• "+c[2]).join("\n")+(out.length?"\n\nAußerhalb des Bereichs des Originals: "+out.map(c=>c[2]).join(", "):"")))return;
+  const err=[];for(const [id,v,n] of ch){const force=P[id].length>2&&(v<P[id][3]||v>P[id][4]);
+    try{await api("/api/params",form({id,value:v,force:force?1:0}))}catch(e){err.push(n+": "+e.message)}}
+  msg(err.length?err.join("; "):"Gespeichert",!err.length);ipLoad()}
+/* control page: demand mode, profiles of level 1-3 (keys p<l>_<v> of /api/wizard "unit"), bypass */
+const PROF=[["flow_min","Volumenstrom min (m³/h)"],["flow_max","Volumenstrom max (m³/h)"],["co2","CO₂-Zielwert (ppm, 1 = außen)"],["rh_max","Feuchte max (%)"],["rh_min","Feuchte min (%)"],["voc","VOC-Index-Zielwert"],["nox","NOx-Index-Zielwert"]];
+let CU=null;
+async function ctlLoad(){try{const w=await (await api("/api/wizard")).json();CU=w.unit||null;if(!CU||CU.demand===undefined){$("c_prof").innerHTML="<tr><td class='l'>Nur mit dem V4-Mainboard (AVR-Betrieb).</td></tr>";return}
+  $("c_prof").innerHTML="<tr><td></td><td><b>1 Nacht</b></td><td><b>2 Normal</b></td><td><b>3 Stoßlüften</b></td></tr>"+PROF.map(([k,n])=>`<tr><td>${n}</td>`+
+   [1,2,3].map(l=>`<td><input id="c_p${l}_${k}" type="number" min="0" value="${CU["p"+l+"_"+k]??0}"></td>`).join("")+"</tr>").join("");
+  ["bypass_goal","bypass_tmax","bypass_tmin","bypass_dew_margin","hx_type","demand_pa_max","demand_curve"].forEach(k=>{if(CU[k]!==undefined)$("c_"+k).value=CU[k]});$("c_bypass_dew").checked=!!CU.bypass_dew;ctlLive()}catch(e){msg(e.message)}}
+async function ctlSave(){if(!CU)return;const u={};[1,2,3].forEach(l=>PROF.forEach(([k])=>{const e=$(`c_p${l}_${k}`);if(e&&e.value!=="")u[`p${l}_${k}`]=+e.value}));
+  ["bypass_goal","bypass_tmax","bypass_tmin","bypass_dew_margin","hx_type","demand_pa_max","demand_curve"].forEach(k=>{if($("c_"+k).value!=="")u[k]=+$("c_"+k).value});u.bypass_dew=$("c_bypass_dew").checked?1:0;
+  try{await api("/api/wizard",json({unit:u}));msg("Gespeichert",true);ctlLoad()}catch(e){msg(e.message)}}
+async function ctlMode(m){try{await api("/api/wizard",json({unit:{demand:m}}));msg(m?"Bedarfsregelung ein":"Feste Volumenströme",true);setTimeout(poll,800)}catch(e){msg(e.message)}}
+function ctlLive(){const s=S;if(!s||!$("c_live"))return;$("c_fixed").classList.toggle("on",s.demand_mode===false);$("c_demand").classList.toggle("on",!!s.demand_mode);
+  const p=v=>v==null?"aus":v+" %",L=["","Nacht","Normal","Stoßlüften"];
+  $("c_live").innerHTML=s.ha_control?`<b>Home Assistant gibt den Volumenstrom vor:</b> ${s.ha_flow} m³/h (Schutzfunktionen bleiben).`:
+   !s.demand_mode?"Feste Volumenströme der Stufen.":!s.demand_on?"Bedarfsregelung ein; gerade läuft kein Profil (Aus, 1F, Kalibrierung).":
+   `Profil <b>${s.demand_level} ${L[s.demand_level]||""}</b>: Volumenstrom <b>${s.demand_flow} m³/h</b> (${s.demand_flow_min}-${s.demand_flow_max}). Bedarf: CO₂ ${p(s.demand_co2)}`+
+   (s.demand_hold?" (gehalten: Ventilatoren gerade angelaufen)":"")+`, Feuchte ${p(s.demand_rh)}`+({wets:" (Außenluft feuchter: zu trocken erhöht den Volumenstrom, zu feucht bremst ihn)",none:" (außen vor: Luftaustausch ändert sie nicht)"}[s.demand_rh_effect]||"")+`, VOC ${p(s.demand_voc)}, NOx ${p(s.demand_nox)}`+(s.demand_out_bad?" (Außenluft belastet: VOC/NOx erhöhen nicht)":"")+(s.demand_pa_limit?". <b>Von der Druckgrenze gebremst.</b>":"")+(s.demand_dry!=null?`, gebremst auf ${s.demand_dry} %`:"")+
+   `. CO₂-Zielwert ${s.co2_target==1?"Außenniveau":s.co2_target||"aus"}${s.co2_target_set?" (von außen gesetzt)":""}.`;
+  $("c_bp_live").textContent=(s.bypass_open?"offen":"zu")+", Ziel "+({cool:"Kühlen",warm:"Wärmen"}[s.bypass_goal]||s.bypass_goal)+(s.bypass_dew?", Taupunktprüfung ein":"")}
+/* sensor page: AVR settings sensor_map (per port 3 bits place, bit 16+i SHT45 for Ti) and remote_view (5 bits per field) */
+const KINDS=["SHT45","SCD41","SGP41","SPS30"];
+const VIEW=["Standard","Messstelle T1","Messstelle T2","Messstelle T3","Messstelle T4","Feuchte Außenluft (T1)","Feuchte Zuluft (T2)","Feuchte Abluft (T3)","Feuchte Fortluft (T4)",
+  "T1 NTC","T2 NTC","T3 NTC","T4 NTC","SHT45 Außenluft (T1)","SHT45 Zuluft (T2)","SHT45 Abluft (T3)","SHT45 Fortluft (T4)","Volumenstrom Abluft","Volumenstrom Zuluft",
+  "Drehzahl Abluft U/min / 10","Drehzahl Zuluft U/min / 10","Wärmerückgewinnung Zuluft %","Wärmerückgewinnung Abluft %","Druck Abluft Pa","Druck Zuluft Pa","CO₂ ppm / 10"];
+const RFIELDS=["T1","T2","T3","T4","S1","S2"];
+let ZTS=-1; /* zigbee_tsrc as loaded; a change restarts the module (settings) */
+function smLoad(){const a=R&&R.air;if(!a||!a.map){$("sm_ports").innerHTML="<tr><td class='l'>Warte auf das Gerät (nur AVR-Betrieb)</td></tr>";return}
+  const m=a.sensor_map,v=a.view;
+  $("sm_ports").innerHTML=a.ports.map((k,p)=>`<tr><td>J3${p}</td><td style="width:45%"><select id="sm_p${p}">`+["– keiner –"].concat(PLACES.map((n,i)=>"T"+(i+1)+" "+n)).map((n,i)=>
+    `<option value="${i}" ${((m>>(3*p))&7)==i?"selected":""}>${n}</option>`).join("")+`</select></td><td class="l" id="sm_k${p}"></td></tr>`).join("");
+  $("sm_pts").innerHTML=PLACES.map((n,i)=>`<tr><td>T${i+1} ${n}</td><td style="width:30%"><select id="sm_s${i}"><option value="0">NTC</option><option value="1" ${(m>>(16+i))&1?"selected":""}>SHT45 des Platzes</option></select></td>
+    ${I.zigbee?`<td style="width:24%"><select id="sm_z${i}" title="Zigbee"><option value="0">Zigbee: SHT45, sonst NTC</option><option value="1">Zigbee: NTC</option><option value="2">Zigbee: wie angezeigt</option></select></td>`:""}
+    <td id="sm_l${i}" class="l"></td></tr>`).join("");
+  $("sm_view").innerHTML=RFIELDS.map((f,i)=>`<div><label>${f}</label><select id="sm_v${i}">`+VIEW.map((n,c)=>[n,c]).filter(x=>!x[1]||(i<4)==(x[1]<5||(x[1]>=9&&x[1]<17))).map(([n,c])=>`<option value="${c}" ${((v/2**(5*i))&31)==c?"selected":""}>${c?n:n+(i<4?" (T"+(i+1)+")":i==4?" (Volumenstrom Abluft)":" (Volumenstrom Zuluft)")}</option>`).join("")+"</select></div>").join("");
+  api("/api/wizard").then(r=>r.json()).then(w=>{const u=w.unit||{};if(u.j8_aq_mode===undefined){$("sm_j8").innerHTML="";return}
+    $("sm_j8").innerHTML=[["aq","Pin 2 (Luftqualität)","Kontakt: Stufe 1","Sensor: CO₂, ppm bei 10 V"],["rh","Pin 4 (Feuchte)","Kontakt: Stufe 3","Sensor: Feuchte, % bei 10 V"]].map(([k,n,c,sn])=>
+     `<tr><td>${n}</td><td style="width:30%"><select id="sm_j8${k}">${["Nicht benutzt",c+" (Original)",sn.split(",")[0]].map((x,i)=>`<option value="${i}" ${u["j8_"+k+"_mode"]==i?"selected":""}>${x}</option>`).join("")}</select></td>
+     <td><label class="l">${sn.split(", ")[1]} <input id="sm_j8${k}f" type="number" style="max-width:90px" value="${u["j8_"+k+"_full"]}"></label></td></tr>`).join("")}).catch(()=>{});
+  if(I.zigbee)api("/api/settings").then(r=>r.json()).then(st=>{ZTS=st.zigbee_tsrc;for(let i=0;i<4;i++)if($("sm_z"+i))$("sm_z"+i).value=(st.zigbee_tsrc>>(2*i))&3}).catch(()=>{});
+  smLive()}
+function smLive(){const a=R&&R.air;if(!a||!a.map||!$("sm_k0"))return;
+  a.ports.forEach((k,p)=>{const e=$("sm_k"+p);if(e)e.textContent=KINDS.filter((x,i)=>k&(1<<i)).join(", ")||"nichts gefunden"});
+  a.places.forEach((p,i)=>{const e=$("sm_l"+i);if(e)e.innerHTML=`NTC <b>${n1(p.ntc)}</b> · SHT45 <b>${n1(p.sht)}</b> °C · 24 h SHT45 - NTC: <b>${p.d24==null?"–":(p.d24>0?"+":"")+n1(p.d24)+" K"}</b>`+(p.d24_n?` <span class="l">(${p.d24_n} Werte)</span>`:"")});
+  const b=a.balance;$("sm_bal").innerHTML=`Wärmebilanz, 24-h-Mittel von (T2 - T1) - (T3 - T4) x Volumenstrom Abluft/Zuluft; näher an 0 ist plausibler:
+   NTC <b>${b.ntc==null?"–":n1(b.ntc)+" K"}</b>, SHT45 <b>${b.sht==null?"–":n1(b.sht)+" K"}</b> (nur wenn an allen vier Plätzen ein SHT45 sitzt).`}
+async function smSave(){let m=0,v=0;for(let p=0;p<5;p++)m|=(+$("sm_p"+p).value)<<(3*p);for(let i=0;i<4;i++)if(+$("sm_s"+i).value)m|=1<<(16+i);
+  for(let i=0;i<6;i++)v+=(+$("sm_v"+i).value)*2**(5*i);
+  const u={sensor_map:m,remote_view:v};if($("sm_j8aq"))["aq","rh"].forEach(k=>{u["j8_"+k+"_mode"]=+$("sm_j8"+k).value;u["j8_"+k+"_full"]=+$("sm_j8"+k+"f").value});
+  try{await api("/api/wizard",json({unit:u}));
+   if(I.zigbee&&$("sm_z0")){let z=0;for(let i=0;i<4;i++)z|=(+$("sm_z"+i).value)<<(2*i);if(z!==ZTS)await api("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({zigbee_tsrc:z})})}
+   msg("Gespeichert",true);setTimeout(()=>pollSensors().then(smLoad),2500)}catch(e){msg(e.message)}}
+const SST={ok:["ok","ok"],fault:["err","Störung"],wait:["l","wartet"],info:["l",""]};
+let FT=null,ftTimer=null;
+async function pollSensors(){try{const r=await (await api("/api/sensors")).json();
+  $("sensors").innerHTML=r.items.map(i=>{const c=SST[i.state]||SST.info;return `<tr><td>${esc(i.name)}</td><td><b>${esc(i.value)}</b></td>
+   <td class="${c[0]}">${c[1]}</td><td class="l">${esc(i.info)}</td></tr>`}).join("");
+  R=r;airShow();if($("sm_p0"))smLive();else smLoad();
+  FT=r.fan_test;show("ft",!!FT);if(FT)ftShow();
+  const scd=r.items.map(i=>/^J3(\d) SCD41$/.exec(i.name)).filter(Boolean);
+  $("co2_btns").innerHTML=scd.map(m=>`<button class="primary" onclick="co2Frc(${m[1]})">J3${m[1]} kalibrieren</button>`).join("")}catch(e){}}
+const hz=r=>(r/60).toFixed(1)+" Hz";
+function ftShow(){const f=FT;
+  $("ft_exv").textContent=$("ft_ex").value+" % · "+(f.active?f.rpm_exhaust+" U/min · "+hz(f.rpm_exhaust):"–");
+  $("ft_supv").textContent=$("ft_sup").value+" % · "+(f.active?f.rpm_supply+" U/min · "+hz(f.rpm_supply):"–");
+  $("ft_state").innerHTML=f.active?"<span class='ok'>Test läuft</span> (Ausgänge "+f.out_exhaust+" % / "+f.out_supply+" %)":
+   f.closed_s_ago>=0&&f.closed_s_ago<600?"<span class='err'>Vor "+f.closed_s_ago+" s gestoppt: "+f.closed_pa+" Pa, das Gehäuse ist geschlossen.</span>":
+   f.available?"Läuft nicht.":"<span class='err'>Nicht verfügbar: kein Drucksensor, um das offene Gehäuse zu prüfen.</span>"}
+function ftMove(){if(FT)ftShow();if(!FT||!FT.active)return;clearTimeout(ftTimer);ftTimer=setTimeout(()=>ftSend(true),300)}
+async function ftSend(en){try{await api("/api/fan_test",form({enable:en?1:0,exhaust:$("ft_ex").value,supply:$("ft_sup").value}));setTimeout(pollSensors,800)}catch(e){msg(e.message)}}
+function ftStop(){$("ft_ex").value=0;$("ft_sup").value=0;ftSend(false)}
+const FRC=["","wartet auf stabile Messwerte","kalibriert"];
+const CO2EV={1:"ok, Korrektur %v ppm",2:"fehlgeschlagen: Der Sensor hat abgelehnt (er muss erst 3 min messen)",3:"fehlgeschlagen: Die Messwerte wurden in 30 min nicht stabil",4:"abgebrochen (von Hand, Sensor verloren oder Gerät aus)"};
+let co2Was=-1;
+function co2Show(s){show("co2c",s.co2!=null);if(s.co2==null)return;
+  $("co2_state").innerHTML=`Jetzt <b>${s.co2} ppm</b> (Sensor ${s.co2_raw} ppm, Offset ${s.co2_offset} ppm) · `+(s.co2_frc?`<span class="ok">${FRC[s.co2_frc]}</span>`:"keine Kalibrierung aktiv");
+  if(co2Was!==s.co2_frc&&!s.co2_frc)co2Last();co2Was=s.co2_frc}
+async function co2Last(){try{const c=await (await api("/api/co2")).json();const e=c.events.filter(x=>x[1]>=1&&x[1]<=4).pop();
+  $("co2_last").textContent=e?"Letzte Kalibrierung "+(e[0]>1e9?new Date(e[0]*1000).toLocaleString()+" ":"")+"von J3"+e[2]+" auf "+e[4]+" ppm: "+CO2EV[e[1]].replace("%v",e[3]):"Bisher keine Kalibrierung."}catch(e){}}
+function co2Frc(p){const r=+$("co2_ref").value||0;if(confirm(`Ist der SCD41 an J3${p} in Außenluft? Die Ventilatoren bleiben auf der jetzt eingestellten Stufe (1F oder Aus empfohlen); die Automatiken pausieren bis zum Ende (bis 30 min).`))post("/api/co2",form({frc:r,port:p})).then(poll)}
+function co2Abort(){post("/api/co2",form({abort:1})).then(poll)}
+const hourSel=$("s_update_hour");hourSel.innerHTML='<option value="255">1 h vor der wöchentlichen Kalibrierung (prüft das Update)</option>'+[...Array(24).keys()].map(h=>`<option value="${h}">täglich ${h}:00</option>`).join("");
+const json=o=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
+async function maintAsk(on){await post("/api/maintenance",json({asked:true,enable_all:on}));show("maintask",false);loadMaint()}
+async function loadMaint(){try{const m=await (await api("/api/maintenance")).json();show("maintask",!m.asked);
+  const due=m.items.filter(i=>i.due);$("maintdue").innerHTML=due.length?"<b>Wartung fällig:</b> "+due.map(i=>`<a href="${esc(i.wiki)}" target="_blank">${esc(i.name)}</a>`).join(", "):"";show("maintdue",due.length>0);
+  $("maint").innerHTML=m.items.map(i=>`<tr><td><input type="checkbox" style="width:auto" ${i.enabled?"checked":""} onchange="maintSet('${i.id}',{enabled:this.checked})"></td>
+   <td><a href="${esc(i.wiki)}" target="_blank">${esc(i.name)}</a><div class="l">${i.due_in_h===undefined?"–":(i.due?`<span class="err">fällig seit ${-i.due_in_h} h</span>`:`fällig in ${i.due_in_h} h`)}</div></td>
+   <td><input type="number" min="0" value="${i.interval_h}" style="width:90px" onchange="maintSet('${i.id}',{interval_h:+this.value})"> h</td>
+   <td><button onclick="maintReset('${i.id}')">Erledigt</button>${i.custom?` <button onclick="maintDel('${i.id}')">Entfernen</button>`:""}</td></tr>`).join("")}catch(e){msg(e.message)}}
+const maintSet=(id,o)=>post("/api/maintenance",json({items:[Object.assign({id:id},o)]})).then(loadMaint);
+function maintReset(id){if(confirm("Als erledigt markieren und den Zähler neu starten?"))post("/api/maintenance/reset",form({id:id})).then(loadMaint)}
+function maintDel(id){if(confirm("Diesen Raumfilter entfernen?"))post("/api/maintenance",json({remove:id})).then(loadMaint)}
+function addRoom(){const r=$("room").value.trim();if(r)post("/api/maintenance",json({add_room:r})).then(()=>{$("room").value="";loadMaint()})}
+const NF=["host","port","user","from","to","report_days","hook_url","hook_format"],NB=["enabled","on_fault","on_offline","on_maint","on_update","on_report","hook_on"];
+async function loadNotify(){try{const n=await (await api("/api/notify")).json();NF.forEach(k=>$("n_"+k).value=n[k]);NB.forEach(k=>$("n_"+k).checked=n[k]);
+  $("n_pass").placeholder=n.pass_set?"(gesetzt)":"";$("n_hook_token").placeholder=n.hook_token_set?"(gesetzt)":"";$("n_err").textContent=n.last_error?"Letzter Fehler: "+n.last_error:""}catch(e){msg(e.message)}}
+function saveNotify(){const o={};NF.forEach(k=>o[k]=$("n_"+k).value);o.port=+o.port;o.report_days=+o.report_days||30;NB.forEach(k=>o[k]=$("n_"+k).checked);
+  if($("n_pass").value)o.pass=$("n_pass").value;if($("n_hook_token").value)o.hook_token=$("n_hook_token").value;post("/api/notify",json(o)).then(loadNotify)}
+const FIELDS=["name","tz","ntp","mqtt_uri","mqtt_user","ha_prefix","update_mode","update_hour","update_frost"];
+$("s_cal_day").innerHTML=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"].map((d,i)=>`<option value="${i}">${d}</option>`).join("");
+$("s_cal_hour").innerHTML=[...Array(24).keys()].map(h=>`<option value="${h}">${h}:00</option>`).join("");let calWin=null;
+async function loadSettings(){try{const s=await (await api("/api/settings")).json();FIELDS.forEach(k=>$("s_"+k).value=s[k]);
+  $("s_allow_unsigned").checked=s.allow_unsigned;$("s_https").checked=s.https;$("s_mqtt_pass").placeholder=s.mqtt_pass_set?"(gesetzt)":"";
+  show("s_hw",I.mode=="gateway");$("s_hours_wraps").value=s.hours_wraps||0;show("s_cal",I.mode=="avr");if(I.mode=="avr"){const u=(await (await api("/api/wizard")).json()).unit||{};calWin=u.weekly_cal_day===undefined?null:[u.weekly_cal_day,u.weekly_cal_hour];if(calWin){$("s_cal_day").value=calWin[0];$("s_cal_hour").value=calWin[1]}}
+  if(I.zigbee&&I.mode=="avr")try{const a=(await (await api("/api/sensors")).json()).air;if(a&&a.ports)ZK=a.ports.reduce((m,k)=>m|(k>0?k:0),0)}catch(e){}
+  SZI=s.zigbee_items||0;show("s_zb",I.zigbee);$("s_zigbee").checked=s.zigbee;$("s_zbitems").innerHTML=ZB.map(z=>chk("sz_"+z[0],zbl(z),!!(s.zigbee_items&z[0])&&!zbNa(z[0]),!!zbNa(z[0]))).join("")+'<p class="l" id="s_zbst"></p><button onclick="if(confirm(\'Das Zigbee-Netz vergessen und neu suchen? Das Modul startet neu.\'))post(\'/api/zigbee\',form({leave:1}))">Neu koppeln</button>';
+  if(I.zigbee){const z=await (await api("/api/zigbee")).json();$("s_zbst").textContent=z.enabled?(z.joined?"Verbunden, Kanal "+z.channel:"Sucht ein Netz (Kopplungsmodus des Koordinators?)"):"Aus";
+   if(z.enabled)$("s_zbst").insertAdjacentHTML("afterend",'<p><button onclick="zbOpen()">Namen und Befehle (Debug)</button></p>')}
+  const t=await (await api("/api/tls")).json();$("s_tls").textContent=t.own?"hochgeladen":t.ca?"eigene CA für "+t.names+(t.not_after?", gültig bis "+new Date(t.not_after*1000).toLocaleDateString():""):"noch keins"}catch(e){msg(e.message)}}
+async function saveSettings(){const o={};FIELDS.forEach(k=>o[k]=$("s_"+k).value);o.update_mode=+o.update_mode;o.update_hour=+o.update_hour;o.update_frost=+o.update_frost;
+  try{if(calWin&&(+$("s_cal_day").value!=calWin[0]||+$("s_cal_hour").value!=calWin[1]))await api("/api/wizard",json({unit:{weekly_cal_day:+$("s_cal_day").value,weekly_cal_hour:+$("s_cal_hour").value}}))}catch(e){msg(e.message);return}
+  if(I.mode=="gateway")o.hours_wraps=+$("s_hours_wraps").value;o.allow_unsigned=$("s_allow_unsigned").checked;o.https=$("s_https").checked;
+  if(I.zigbee){o.zigbee=$("s_zigbee").checked;o.zigbee_items=ZB.reduce((m,z)=>m|($("sz_"+z[0]).checked||($("sz_"+z[0]).disabled&&(SZI&z[0]))?z[0]:0),0)>>>0}if($("s_mqtt_pass").value)o.mqtt_pass=$("s_mqtt_pass").value;
+  post("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)})}
+async function loadBackups(){try{const l=await (await api("/api/backups")).json();
+  $("versions").innerHTML=l.map(b=>`<tr><td>Version ${b.seq}</td><td class="l">${fmtB(b.size)}</td><td><button onclick="dl('/api/backups?seq=${b.seq}','p300-backup-v${b.seq}.json')">Herunterladen</button></td></tr>`).join("")||"<tr><td class='l'>noch keine Versionen</td></tr>"}catch(e){msg(e.message)}loadCapture()}
+const WD=["Mo","Di","Mi","Do","Fr","Sa","So"],p2=n=>String(n).padStart(2,"0");
+const wdays=m=>m==127?"jeden Tag":WD.filter((d,i)=>m&(1<<i)).join(" ");
+const pgRow=(p,i,nw,run)=>`<tr class="${run?"run":""}" title="${run?"läuft gerade":""}"><td><select id="pg_l${i}">${[1,2,3].map(l=>`<option value="${l}" ${p[0]==l?"selected":""}>Stufe ${l}</option>`).join("")}</select></td>
+  <td>${WD.map((d,k)=>`<label class="d">${d}<input type="checkbox" id="pg_d${i}_${k}" ${p[1]&(1<<k)?"checked":""}></label>`).join("")}</td>
+  <td><input id="pg_s${i}" type="time" value="${p2(p[2])}:${p2(p[3])}"> - <input id="pg_e${i}" type="time" value="${p2(p[4])}:${p2(p[5])}"></td>
+  <td><button class="primary" onclick="pgSave(${i})">${nw?"Hinzufügen":"Speichern"}</button>${nw?"":` <button onclick="pgDel(${i})">Löschen</button>`}</td></tr>`;
+async function loadProgs(){try{const j=await (await api("/api/programs")).json(),c=j.clock;
+  $("pg_clock").textContent=c[0]>0?`Uhr des Geräts: ${wdays(c[0])} ${p2(c[1])}:${p2(c[2])}`:"";
+  W.progs=j.programs;const free=j.programs.findIndex(p=>!p[0]);
+  $("pg_list").innerHTML=j.programs.map((p,i)=>p[0]?pgRow(p,i,false,i===j.running):"").join("")+
+   (free<0?"<tr><td class='l' colspan='4'>Alle 20 Programme sind belegt</td></tr>":pgRow([2,127,20,0,6,10],free,true))}catch(e){$("pg_clock").textContent=e.message}}
+async function pgSave(n){let d=0;WD.forEach((x,k)=>{if($(`pg_d${n}_${k}`).checked)d|=1<<k});if(!d){msg("Mindestens einen Tag wählen");return}
+  try{await api("/api/programs",form({n,level:$("pg_l"+n).value,days:d,start:$("pg_s"+n).value,end:$("pg_e"+n).value}));msg("Gespeichert",true)}catch(e){msg(e.message)}setTimeout(loadProgs,2500)}
+async function pgDel(n){if(!confirm("Dieses Programm löschen?"))return;try{await api("/api/programs",form({n,delete:1}));msg("Gelöscht",true)}catch(e){msg(e.message)}setTimeout(loadProgs,2500)}
+const ZBEP={1:["Lüfter","Lüftermodus: off / low / medium / high = Aus / Stufe 1 / 2 / 3"],2:["Schalter 1F","ein = Stufe 1F"],3:["T1 Außenluft","°C"],4:["T2 Zuluft","°C"],
+ 5:["T3 Abluft","°C"],6:["T4 Fortluft","°C"],7:["Schalter Nachtkühlung",""],8:["Schalter Kalibrierung","ein startet eine, zeigt ein, solange sie läuft"],
+ 9:["Volumenstrom Abluft","m³/h (Flow Sensor)"],10:["Volumenstrom Zuluft","m³/h (Flow Sensor)"],11:["Drehzahl Abluft","U/min (Analog Input)"],12:["Drehzahl Zuluft","U/min (Analog Input)"],
+ 13:["Wärmerückgewinnung Zuluft","% (Analog Input)"],14:["Wärmerückgewinnung Abluft","% (Analog Input)"],15:["Fehlercode","0 keiner, 1-8 = Error 01-08 (Analog Input)"],16:["Kalibrierzustand","0 keine, 1 läuft, 2 ok, 3 fehlgeschlagen (Analog Input)"]};
+const ZBFAN=["off","low","medium","high","on","auto","smart"];
+function zbNow(ep){const t=[S.t1,S.t2,S.t3,S.t4];if(ep==1)return ["off","low (1F)","low","medium","high"][S.level]??"";if(ep==2)return S.level==1?"ein":"aus";
+ if(ep>=3&&ep<=6)return t[ep-3]==null?"":t[ep-3]+" °C";if(ep==7)return S.summer?"ein":"aus";if(ep==9)return S.flow_exhaust+" m³/h";if(ep==10)return S.flow_supply+" m³/h";if(ep==11)return S.rpm_exhaust+" U/min";if(ep==12)return S.rpm_supply+" U/min";if(ep==13)return S.hr_supply==null?"–":S.hr_supply+" %";if(ep==14)return S.hr_extract==null?"–":S.hr_extract+" %";if(ep==8)return S.state==6||S.state==7?"ein":"aus";if(ep==15)return S.error_code?"Error "+String(S.error_code).padStart(2,"0"):"0 (keiner)";if(ep==16)return ["0 keine","1 läuft","2 ok","3 fehlgeschlagen"][{none:0,failed:3,ok:2}[S.calibration]??1];return ""}
+function zbShow(z){const it=z.items||0,eps=[];if(it&1)eps.push(1);if(it&2)eps.push(2);if(it&4)eps.push(3,4,5,6);if(it&16)eps.push(7);if(it&64)eps.push(8);if(it&1024)eps.push(9,10);if(it&2048)eps.push(11,12);if(it&4096)eps.push(13,14);if(it&512)eps.push(15);if(it&64)eps.push(16);
+ show("zbwarn",z.debug);
+ $("zb_eps").innerHTML="<tr><th>Endpunkt</th><th>Name</th><th>jetzt</th></tr>"+eps.map(e=>`<tr><td>${e}</td><td>${ZBEP[e][0]} <span class="l">${ZBEP[e][1]}</span></td><td>${zbNow(e)}</td></tr>`).join("");
+ $("zb_log").innerHTML=(z.log||[]).length?"<tr><th>vor s</th><th>Endpunkt</th><th>Befehl</th><th></th></tr>"+z.log.map(l=>`<tr><td>${z.uptime-l.t}</td><td>${l.ep} ${ZBEP[l.ep]?ZBEP[l.ep][0]:""}</td>
+  <td>${l.ep==1?"Lüftermodus "+(ZBFAN[l.value]||l.value):l.value?"ein":"aus"}</td><td>${l.done?"ausgeführt":"<b>nicht ausgeführt</b>"}</td></tr>`).join(""):"<tr><td class='l'>noch keine Befehle empfangen</td></tr>"}
+/* while the dialog is open the module lists the Zigbee commands without executing them (lease of 15 s, renewed every 2 s) */
+let zbTimer=0;
+async function zbTick(){const open=()=>$("zbdlg")&&$("zbdlg").open;if(!open())return;try{await api("/api/zigbee",form({debug:1}));zbShow(await (await api("/api/zigbee")).json())}catch(e){$("zb_log").innerHTML=`<tr><td class="err">${esc(e.message)}</td></tr>`}
+ if(open())zbTimer=setTimeout(zbTick,2000);else api("/api/zigbee",form({debug:0})).catch(()=>{})}
+function zbOpen(){let d=$("zbdlg");if(!d){d=document.createElement("dialog");d.id="zbdlg";d.style.maxWidth="640px";
+  d.innerHTML=`<h2>Zigbee: Namen und Befehle</h2><p class="err" id="zbwarn"><b>Debug-Modus: Befehle des Koordinators werden nur aufgelistet, nicht ausgeführt.</b>
+   Die echten Werte werden weiter gemeldet. Schließen dieses Dialogs schaltet zurück auf normal.</p>
+   <p class="l">Der Koordinator unterscheidet die Entitäten an ihrem Endpunkt. Schalte eine Entität in Home Assistant und sieh nach, welche hier ankommt.</p>
+   <table id="zb_eps"></table><h2 style="margin-top:14px">Empfangene Befehle</h2><table id="zb_log"></table>
+   <p><button class="primary" onclick="$('zbdlg').close()">Schließen</button></p>`;
+  d.addEventListener("close",()=>{clearTimeout(zbTimer);api("/api/zigbee",form({debug:0})).catch(()=>{})});document.body.appendChild(d)}
+ d.showModal();clearTimeout(zbTimer);zbTick()}
+async function loadCapture(){try{const c=await (await api("/api/capture")).json();$("capcard").style.display=c.available||c.bytes?"":"none";
+  $("capst").innerHTML=`Zustand: <b>${esc(CAPST[c.state]||c.state)}</b>, ${c.cycles} Zyklen, ${fmtB(c.bytes)} von ${fmtB(c.max_bytes)}`+(c.lost?`, ${c.lost} verloren`:"")+(c.stop_reason?` <span class="l">(${esc(CAPWHY[c.stop_reason]||c.stop_reason)})</span>`:"")}catch(e){}}
+/* states and stop reasons of capture.c, shown in German */
+const CAPST={off:"aus",armed:"wartet auf die Kalibrierung",running:"läuft"},CAPWHY={"storage almost full":"Speicher fast voll","size limit reached":"Größengrenze erreicht","write error":"Schreibfehler","calibration over":"Kalibrierung vorbei","time limit":"Zeitgrenze","stopped":"gestoppt","cleared":"gelöscht","restart of the module":"Neustart des Moduls"};
+async function capCmd(o){try{const r=await api("/api/capture",form(o));await r.json();msg("Erledigt",true)}catch(e){msg(e.message)}loadCapture()}
+async function loadUpdate(){try{const u=await (await api("/api/update")).json();
+  $("upd").innerHTML=`Installiert: <b>${esc(u.installed)}</b><br>Neueste: <b>${esc(u.latest||"–")}</b> (${esc(UPDST[u.state]||u.state)})`+(u.error?`<br><span class="err">${esc(u.error)}</span>`:"")+(u.signed_updates?"":"<br><span class='l'>Kein Update-Schlüssel eingebaut: nur Installation von einer Adresse.</span>")+(u.updater?"":"<br><span class='err'>Die Update-Firmware fehlt: einmal über USB flashen (firmware/updater).</span>")+
+    (u.selftest&&u.selftest.phase!="none"?`<br><span class="l">Prüfung nach dem Update: ${esc(UPDST[u.selftest.phase]||u.selftest.phase)} ${esc(UPDST[u.selftest.result]||u.selftest.result)}</span>`:"")+
+    (u.selftest&&u.selftest.bad_version?`<br><span class="err">Zurückgesetzt und für automatische Updates gesperrt: ${esc(u.selftest.bad_version)}. „Installieren“ lädt sie trotzdem.</span>`:"")}catch(e){msg(e.message)}}
+/* states of update.c and selftest.c, shown in German */
+const UPDST={idle:"bereit",checking:"prüft",current:"aktuell",available:"verfügbar",restarting:"Neustart",installing:"installiert gerade","rolled back":"zurückgesetzt",failed:"fehlgeschlagen","basic check":"Grundprüfung","calibration check":"Kalibrierprüfung",passed:"bestanden","no verdict":"kein Ergebnis"};
+function installUrl(){if(confirm("Die Firmware von dieser Adresse installieren? Das Modul startet neu."))post("/api/update/url",form({url:$("fw_url").value.trim(),sha256:$("fw_sha").value.trim()}))}
+async function loadTokens(){try{const st=await (await api("/api/settings")).json();$("w_ant").value=st.antenna||0;const l=await (await api("/api/tokens")).json();const sc=n=>["lesen","steuern","konfigurieren","admin"].filter((x,i)=>n&(1<<i)).join(", ");
+  $("tokens").innerHTML=l.map(t=>`<tr><td>${esc(t.name)}</td><td class="l">${sc(t.scopes)}</td><td><button onclick="delToken(${t.slot})">Löschen</button></td></tr>`).join("")}catch(e){msg(e.message)}}
+function delToken(s){if(confirm("Diesen Token löschen?"))post("/api/tokens",form({delete:s})).then(loadTokens)}
+async function newToken(){let s=0;document.querySelectorAll(".sc").forEach(c=>{if(c.checked)s+=+c.value});
+  const j=await post("/api/tokens",form({name:$("t_name").value,scopes:s}));if(j&&j.token){$("t_new").innerHTML="Neuer Token (wird nur einmal angezeigt): <code>"+esc(j.token)+"</code>";loadTokens()}}
+function tab(n){document.querySelectorAll("[data-tab]").forEach(s=>s.classList.toggle("hide",s.dataset.tab!=n));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==n));msg("");
+  ({Overview:()=>{loadMaint();loadProgs()},Control:ctlLoad,Sensors:smLoad,Maintenance:loadMaint,Notifications:loadNotify,Settings:loadSettings,Installer:ipLoad,Backups:loadBackups,Update:loadUpdate,Access:loadTokens})[n]?.();try{localStorage.setItem("p300tab",n)}catch(e){}}
+function gwTest(on){if(on&&!confirm("Den XIAO im Gateway-Betrieb gegen den AVR neu starten?"))return;post("/api/gateway_test",form({enable:on}))}
+function start(){show("setup",false);show("app",true);document.body.classList.toggle("gw",I.mode=="gateway");show("gwt_banner",!!I.gateway_test);show("gwt_on",!I.gateway_test&&I.mode=="avr");show("gwt_off",!!I.gateway_test);$("tabs").innerHTML=TABS.filter(t=>!(I.mode=="gateway"&&t=="Control")).map(t=>`<button data-t="${t}" onclick="tab('${t}')">${TABN[t]}</button>`).join("");
+  let t="Overview";try{t=localStorage.getItem("p300tab")||t}catch(e){}tab(t);poll();clearInterval(timer);timer=setInterval(poll,3000)}
+/* ---------------------------------------------------------------- setup assistant */
+let I={},W={},wz=[],wi=0,wzPath="";try{wzPath=localStorage.getItem("p300path")||""}catch(e){}
+const chk=(id,label,on,dis)=>`<label class="chk"><input type="checkbox" id="${id}" ${on?"checked":""} ${dis?"disabled":""}> <span>${label}</span></label>`;
+const ZBI=1|2|4|8|16|32|64|256|512|1024|2048|4096|8192|16384|32768|65536|131072; /* published by this firmware; the others are planned */
+/* why a Zigbee item cannot be offered here, "" = it can (gateway: no sensor ports, no AVR settings; AVR: no sensor of
+ * that kind on a port); ZK = kinds on the ports (bit 0 SHT45, 1 SCD41, 3 SPS30), null = unknown */
+let ZK=null,SZI=0; /* SZI: stored items; a greyed one keeps its stored state (sensor only missing for now) */
+const zbNa=b=>!(b&ZBI)?"geplant, nicht in dieser Firmware":b==32&&!I.kindle?"nicht in dieser Firmware (optional gebaut)":I.mode=="gateway"&&(b&(8|32|8192|16384|256|32768|65536|131072))?"nicht mit dem Original-Mainboard":
+  ZK!=null&&((b==8&&!(ZK&1))||(b==8192&&!(ZK&2))||(b==16384&&!(ZK&8))||(b==131072&&!(ZK&4)))?"kein solcher Sensor angeschlossen":"";
+const zbl=z=>z[1]+(zbNa(z[0])?` <span class='l'>(${zbNa(z[0])})</span>`:"");
+const wmsg=(t,ok)=>{$("wz_msg").textContent=t||"";$("wz_msg").className=ok?"ok":"err"};
+const KIND=["SHT45 (Temperatur, Feuchte)","SCD41 (CO₂)","SGP41 (VOC/NOx)","SPS30 (Feinstaub)"];
+const ZB=[[1,"Lüfter (Aus, Stufe 1-3)"],[2,"Schalter 1F (Feuchteschutz)"],[4,"Temperaturen T1-T4"],[8,"Feuchte an T1-T4 (SHT45 des Platzes)"],[8192,"CO₂ an T1-T4 (SCD41 des Platzes, Regelsensor korrigiert)"],[16384,"Feinstaub PM2.5 an T1-T4 (SPS30 des Platzes)"],
+  [16,"Schalter Nachtkühlung"],[32,"Schalter Anheizhilfe (Endpunkt 38): Abluft aus, Zuluft mind. Stufe 2"],[64,"Schalter: Kalibrierung starten, Kalibrierzustand (0 keine, 1 läuft, 2 ok, 3 fehlgeschlagen)"],[128,"Filterzustand und „Filter gewechselt“"],[256,"Bypass: Ziel Kühlen/Wärmen, T max / T min, Taupunktprüfung (V4-Mainboard)"],[512,"Fehlercode wie auf der Fernbedienung (0 keiner, 1-8 = Error 01-08)"],[1024,"Volumenströme Abluft / Zuluft"],[2048,"Drehzahlen Abluft / Zuluft (U/min)"],[4096,"Wärmerückgewinnung Zuluft / Abluft (%)"],[32768,"Schalter Bedarfsregelung und CO₂-Zielwert (V4-Mainboard)"],[65536,"HA-Steuerung: Schalter und Volumenstrom in m³/h (V4-Mainboard)"],[131072,"VOC-/NOx-Index des SGP41 an seinem Platz T1-T4 (V4-Mainboard)"]];
+const WIRING=`<svg viewBox="0 0 560 330" style="width:100%;max-width:560px" fill="none" stroke="currentColor" stroke-width="1.5">
+ <rect x="340" y="50" width="170" height="230" rx="10"/>
+ <rect x="400" y="38" width="50" height="16" rx="4"/>
+ <text x="425" y="70" stroke="none" text-anchor="middle" style="font-size:10px" opacity=".7">USB-C: 5 V</text>
+ <text x="425" y="270" stroke="none" text-anchor="middle" style="font-size:11px">XIAO ESP32-C6, Draufsicht</text>
+ <circle cx="356" cy="80" r="5"/>
+ <text x="368" y="84" stroke="none" text-anchor="start" opacity=".45">D0</text>
+ <circle cx="494" cy="80" r="5"/>
+ <text x="482" y="84" stroke="none" text-anchor="end" opacity=".45">5V</text>
+ <circle cx="356" cy="108" r="5"/>
+ <text x="368" y="112" stroke="none" text-anchor="start" opacity=".45">D1</text>
+ <circle cx="494" cy="108" r="5" fill="currentColor"/>
+ <text x="482" y="112" stroke="none" text-anchor="end">GND</text>
+ <circle cx="356" cy="136" r="5"/>
+ <text x="368" y="140" stroke="none" text-anchor="start" opacity=".45">D2</text>
+ <circle cx="494" cy="136" r="5"/>
+ <text x="482" y="140" stroke="none" text-anchor="end" opacity=".45">3V3</text>
+ <circle cx="356" cy="164" r="5"/>
+ <text x="368" y="168" stroke="none" text-anchor="start" opacity=".45">D3</text>
+ <circle cx="494" cy="164" r="5"/>
+ <text x="482" y="168" stroke="none" text-anchor="end" opacity=".45">D10</text>
+ <circle cx="356" cy="192" r="5"/>
+ <text x="368" y="196" stroke="none" text-anchor="start" opacity=".45">D4</text>
+ <circle cx="494" cy="192" r="5"/>
+ <text x="482" y="196" stroke="none" text-anchor="end" opacity=".45">D9</text>
+ <circle cx="356" cy="220" r="5"/>
+ <text x="368" y="224" stroke="none" text-anchor="start" opacity=".45">D5</text>
+ <circle cx="494" cy="220" r="5"/>
+ <text x="482" y="224" stroke="none" text-anchor="end" opacity=".45">D8</text>
+ <circle cx="356" cy="248" r="5" fill="currentColor"/>
+ <text x="368" y="252" stroke="none" text-anchor="start">D6</text>
+ <circle cx="494" cy="248" r="5" fill="currentColor"/>
+ <text x="482" y="252" stroke="none" text-anchor="end">D7</text>
+ <path d="M20 108H145" stroke-dasharray="5 3" opacity=".6"/>
+ <text x="20" y="102" stroke="none" style="font-size:10px" opacity=".7">Oberkante des Mainboards</text>
+ <path d="M55 168V118H150V246H55V196"/><path d="M55 168H62V196H55" />
+ <rect x="64" y="126" width="78" height="112" rx="2" opacity=".5"/>
+ <circle cx="90" cy="140" r="5" fill="currentColor"/>
+ <text x="74" y="144" stroke="none" text-anchor="middle" style="font-size:10px">7</text>
+ <circle cx="120" cy="140" r="5" opacity=".45"/>
+ <text x="136" y="144" stroke="none" text-anchor="middle" style="font-size:10px" opacity=".45">8</text>
+ <circle cx="90" cy="168" r="5" fill="currentColor"/>
+ <text x="74" y="172" stroke="none" text-anchor="middle" style="font-size:10px">5</text>
+ <circle cx="120" cy="168" r="5" opacity=".45"/>
+ <text x="136" y="172" stroke="none" text-anchor="middle" style="font-size:10px" opacity=".45">6</text>
+ <circle cx="90" cy="196" r="5" fill="currentColor"/>
+ <text x="74" y="200" stroke="none" text-anchor="middle" style="font-size:10px">3</text>
+ <circle cx="120" cy="196" r="5" opacity=".45"/>
+ <text x="136" y="200" stroke="none" text-anchor="middle" style="font-size:10px" opacity=".45">4</text>
+ <rect x="85" y="219" width="10" height="10"/>
+ <text x="74" y="228" stroke="none" text-anchor="middle" style="font-size:10px">1</text>
+ <circle cx="120" cy="224" r="5" opacity=".45"/>
+ <text x="136" y="228" stroke="none" text-anchor="middle" style="font-size:10px" opacity=".45">2</text>
+ <text x="20" y="24" stroke="none">Original-Mainboard: COM, Wannenstecker 2 × 4</text>
+ <text x="20" y="39" stroke="none" style="font-size:10px" opacity=".7">von oben, benutzte Reihe auf der Seite der Kerbe</text>
+ <text x="20" y="53" stroke="none" style="font-size:10px" opacity=".7">Pin 1 (eckiges Pad, +12 V) bleibt offen</text>
+ <path d="M90 140L104 126H325V30H525V108H499"/>
+ <path d="M90 168L104 154H240V248H270M320 248H351"/>
+ <path d="M90 196L104 182H215V305H420M470 305H540V248H499"/>
+ <rect x="270" y="240" width="50" height="16"/><rect x="420" y="297" width="50" height="16"/>
+ <text x="295" y="234" stroke="none" text-anchor="middle">1 kΩ</text>
+ <text x="445" y="326" stroke="none" text-anchor="middle">1 kΩ</text>
+ <text x="158" y="122" stroke="none" style="font-size:10px">GND</text>
+ <text x="158" y="150" stroke="none" style="font-size:10px">RxD</text>
+ <text x="158" y="178" stroke="none" style="font-size:10px">TxD</text>
+ <text x="425" y="24" stroke="none" text-anchor="middle" opacity=".7">GND</text></svg>`;
+/* permanent gateway with remote control: D6/D7 to COM of the original mainboard, D8/D9 to the radio module, 1 kOhm each */
+const WIRING2=`<svg viewBox="0 0 780 380" style="width:100%;max-width:700px" fill="none" stroke="currentColor" stroke-width="1.5"><style>text{font:13px sans-serif;fill:currentColor;stroke:none}.s{font-size:11px;fill:currentColor;opacity:.75}.b{font-weight:bold}</style><rect style="width:100%;max-width:700px" fill="var(--card)" stroke="none"/><rect x="20" y="40" width="140" height="290" rx="6"/><text x="90" y="28" text-anchor="middle" class="b">Original-Mainboard</text><text x="90" y="350" text-anchor="middle" class="s">Stecker „COM“ (2 × 4)</text><rect x="620" y="40" width="140" height="290" rx="6"/><text x="690" y="16" text-anchor="middle" class="b">Funkmodul der</text><text x="690" y="32" text-anchor="middle" class="b">Fernbedienung</text><text x="690" y="350" text-anchor="middle" class="s">Flachbandkabel (2 × 4)</text><text x="690" y="14" text-anchor="middle"></text><rect x="320" y="170" width="150" height="160" rx="6"/><text x="395" y="196" text-anchor="middle" class="b">XIAO ESP32-C6</text><text x="395" y="372" text-anchor="middle" class="s">Versorgung über USB-C (5 V)</text><rect x="370" y="326" width="50" height="12" rx="3" fill="var(--card)"/><text x="150" y="74" text-anchor="end">1  +12 V</text><circle cx="160" cy="70" r="3.5" fill="currentColor"/><text x="150" y="124" text-anchor="end">7  GND</text><circle cx="160" cy="120" r="3.5" fill="currentColor"/><text x="150" y="224" text-anchor="end">3  TxD</text><circle cx="160" cy="220" r="3.5" fill="currentColor"/><text x="150" y="294" text-anchor="end">5  RxD</text><circle cx="160" cy="290" r="3.5" fill="currentColor"/><text x="630" y="74" text-anchor="start">1  +12 V</text><circle cx="620" cy="70" r="3.5" fill="currentColor"/><text x="630" y="124" text-anchor="start">7  GND</text><circle cx="620" cy="120" r="3.5" fill="currentColor"/><text x="630" y="224" text-anchor="start">3  RxD</text><circle cx="620" cy="220" r="3.5" fill="currentColor"/><text x="630" y="294" text-anchor="start">5  TxD</text><circle cx="620" cy="290" r="3.5" fill="currentColor"/><text x="690" y="50" text-anchor="middle"></text><text x="690" y="28" text-anchor="middle"></text><path d="M160 70 L620 70"/><text x="390" y="64" text-anchor="middle" class="s">+12 V durchverbunden (Versorgung des Funkmoduls)</text><path d="M160 120 L620 120"/><circle cx="395" cy="120" r="3.5" fill="currentColor"/><path d="M395 120 L395 170"/><text x="402" y="160" text-anchor="start" class="s">GND</text><text x="390" y="114" text-anchor="middle" class="s">GND</text><path d="M160 220 L320 220"/><rect x="216" y="212" width="48" height="16" fill="var(--card)"/><text x="240" y="207" text-anchor="middle" class="s">1 kΩ</text><text x="328" y="224" text-anchor="start">D7 (RX)</text><path d="M160 290 L320 290"/><rect x="216" y="282" width="48" height="16" fill="var(--card)"/><text x="240" y="277" text-anchor="middle" class="s">1 kΩ</text><text x="328" y="294" text-anchor="start">D6 (TX)</text><path d="M470 220 L620 220"/><rect x="521" y="212" width="48" height="16" fill="var(--card)"/><text x="545" y="207" text-anchor="middle" class="s">1 kΩ</text><text x="462" y="224" text-anchor="end">D8 (TX)</text><path d="M470 290 L620 290"/><rect x="521" y="282" width="48" height="16" fill="var(--card)"/><text x="545" y="277" text-anchor="middle" class="s">1 kΩ</text><text x="462" y="294" text-anchor="end">D9 (RX)</text><path d="M293 215 L300 220 L293 225" /><path d="M187 285 L180 290 L187 295" /><path d="M593 215 L600 220 L593 225" /><path d="M497 285 L490 290 L497 295" /></svg>`;
+const LEDHELP=`<div class="note"><b>LED des XIAO</b> (neben der USB-C-Buchse), damit du ohne diese Seite arbeiten kannst:<br>
+   kurzer Blitz alle 2 s: Das Original-Mainboard antwortet nicht (Verdrahtung, Gerät aus)<br>
+   zweimal pro Sekunde blinkend: Daten werden gelesen und gespeichert, noch nicht ausschalten<br>
+   <b>an: Die Daten sind gespeichert</b>, der XIAO darf ausgeschaltet und auf das neue Mainboard umgesetzt werden<br>
+   Auf dem neuen Mainboard: schnelles Blinken = der Controller wird geflasht und die Einstellungen werden geschrieben (nicht ausschalten), an = Migration fertig,
+   Doppelblitz = fehlgeschlagen (siehe diese Seite).</div>`;
+const STEPS={
+ wifi:{t:"WLAN",html:()=>`<p>Wähle dein Netz. Das Modul startet neu und verbindet sich damit; der Access Point verschwindet.
+   Nur 2,4-GHz-Netze werden aufgeführt (der ESP32-C6 kann kein 5 GHz). Mehrere Access Points mit demselben Namen erscheinen
+   einmal mit dem stärksten Signal; das Modul verbindet sich mit dem stärksten. Prüfe das Signal dort, wo das Modul
+   sitzen wird: Im Metallgehäuse des Geräts ist es deutlich schwächer.</p>
+   <label>Netz</label><select id="wz_ssid"><option value="">suche …</option></select>
+   <label>oder Namen eingeben</label><input id="wz_ssid2"><label>Passwort</label><input id="wz_pass" type="password">
+   <label>Antenne</label><select id="wz_ant"><option value="0">auf dem XIAO-Modul</option><option value="1">externe Antenne an der U.FL-Buchse (Modul im Gerät)</option></select>
+   <div class="note">Verbinde danach diesen Rechner mit demselben Netz und öffne <b>http://${esc(I.host)}.local/</b>
+   (oder die Adresse, die dein Router für <b>${esc(I.host)}</b> anzeigt). Melde dich mit dem Admin-Token an; der Assistent geht dort weiter.</div>`,
+  load:async()=>{try{const l=await (await api("/api/wifi/scan")).json();$("wz_ssid").innerHTML=l.map(n=>`<option value="${esc(n.ssid)}">${esc(n.ssid)} (${n.rssi} dBm${n.rssi>=-60?", gut":n.rssi>=-75?", mittel":", schwach"}${n.open?", offen":""})</option>`).join("")||"<option value=''>keins gefunden</option>"}catch(e){}},
+  next:async()=>{const s=$("wz_ssid2").value.trim()||$("wz_ssid").value;if(!s){wmsg("Wähle ein Netz");return false}
+   try{await api("/api/wifi",form({ssid:s,password:$("wz_pass").value,antenna:$("wz_ant").value}))}
+   catch(e){if(!(e instanceof TypeError)){wmsg(e.message);return false}} /* TypeError: connection lost, the module restarts already */
+   wzJoin();return false}},
+ tls:{t:"Verschlüsselung (HTTPS)",html:()=>`<p>Das Modul kann eine eigene Zertifizierungsstelle (CA) anlegen. Der CA-Schlüssel verlässt das Modul nie, und die CA ist
+   auf die Namen dieses Moduls beschränkt, daher kann sich nach dem Import niemand als andere Website ausgeben. Das Modul stellt sich dann selbst ein
+   Zertifikat für 90 Tage aus und erneuert es automatisch: keine Browserwarnungen.</p>
+   <label>Weiterer Name des Moduls in deinem Netz (optional, z. B. ${esc(I.host)}.fritz.box)</label><input id="wz_extra" value="${esc(W.tls.names_changed?"":(W.tls.names.split(",")[2]||""))}">
+   <p><button onclick="wzCa()">1. CA-Zertifikat anlegen und herunterladen</button></p>
+   <p class="l" id="wz_fp">${W.tls.ca_sha256?"SHA-256-Fingerabdruck: "+W.tls.ca_sha256:""}</p>
+   <p>2. Die Datei als vertrauenswürdige Zertifizierungsstelle importieren (Einstellungen von Browser oder Betriebssystem, „Zertifizierungsstellen“).</p>
+   ${chk("wz_https","3. HTTPS jetzt einschalten (das Modul startet neu; danach <b>https://"+esc(I.host)+".local/</b> verwenden)",true)}
+   <div class="note">Namen im Zertifikat: <b>${esc(W.tls.names)}</b>. Die Adresse muss einer davon sein; IP-Adressen funktionieren mit HTTPS nicht.</div>`,
+  next:async()=>{if(!$("wz_https").checked)return true;try{localStorage.setItem("p300wz","path")}catch(e){}
+   const j=await (await api("/api/tls",json({https:true}))).json();if(j.restart){wmsg("Neustart …",true);setTimeout(()=>location.href="https://"+I.host+".local/",9000);return false}return true}},
+ path:{t:"Neues Gerät oder Migration",html:()=>`<p>Wie kommen die Grundeinstellungen der Lüftung in das neue Mainboard?</p>
+   <label class="chk"><input type="radio" name="wz_path" value="migrate" ${wzPath!="new"?"checked":""}> <span><b>Migration</b>: vom Original-Mainboard übernehmen.
+   Der XIAO liest das Original einmal aus (als Gateway) und schreibt die Daten später in das neue Mainboard. Nur so lässt sich die
+   <b>Fernbedienung</b> weiter nutzen: Ihre Funkadresse steht im Original-Mainboard.</span></label>
+   <label class="chk"><input type="radio" name="wz_path" value="new" ${wzPath=="new"?"checked":""}> <span><b>Ohne Migration</b>: Einstellungen von Hand eingeben.
+   Die Fernbedienung lässt sich so nicht in Betrieb nehmen. Volumenströme und Temperaturen gehören zur Auslegung deiner Lüftungsanlage:
+   Entnimm sie dem Inbetriebnahmeprotokoll oder lass sie vom Planer der Anlage einstellen.</span></label>`,
+  next:async()=>{wzPath=document.querySelector("[name=wz_path]:checked").value;try{localStorage.setItem("p300path",wzPath)}catch(e){}wzBuild();return true}},
+ gw:{t:"Original-Mainboard auslesen",html:()=>`<p>Der XIAO läuft als Gateway (kein neues Mainboard gefunden). Schließe ihn wie unten gezeigt an das Original-Mainboard an; versorge den XIAO über USB-C.</p>
+   <p>Zieh das Flachbandkabel des Funkmoduls vom Stecker „COM“ ab und stecke drei Jumperkabel (Buchse-Buchse) auf die Pins 3, 5
+   und 7 des Wannensteckers, mit je einem 1-kΩ-Widerstand in den Leitungen zu D6 und D7. Pin 1 (+12 V) bleibt offen, weitere Widerstände sind
+   nicht nötig.</p>${WIRING}${LEDHELP}
+   <details><summary>Dauerbetrieb mit Fernbedienung</summary><p>Soll der XIAO dauerhaft als Gateway am Original-Mainboard bleiben und die Fernbedienung weiter funktionieren,
+   kommt das Flachbandkabel des Funkmoduls an den XIAO statt an „COM“: D6/D7 gehen wie oben zum Stecker „COM“ des Mainboards, D8/D9 zum Funkmodul,
+   jeweils über 1 kΩ; +12 V wird vom Mainboard zum Funkmodul durchverbunden. Details in der Dokumentation (docs/gateway.md).</p>${WIRING2}</details>
+   <table><tr><td>Original-Mainboard antwortet</td><td id="g_on"></td></tr><tr><td>Einstellungen gelesen (Reg 0-47)</td><td id="g_regs"></td></tr>
+   <tr><td>Zeitprogramme gelesen</td><td id="g_prog"></td></tr><tr><td>Als Sicherungsversion gespeichert</td><td id="g_bak"></td></tr></table>
+   <div id="g_done" class="note hide">Die Daten sind auf dem XIAO gespeichert. <button onclick="dl('/api/backup',bkName())">Kopie herunterladen</button><br>
+   <b>Umzug auf das neue Mainboard:</b> Gerät ausschalten und den XIAO abziehen (dieser Assistent muss nicht beendet werden), das neue Mainboard einbauen,
+   den XIAO darauf stecken und einschalten. Der XIAO flasht den Controller des Mainboards, schreibt die gespeicherten Einstellungen hinein (LED blinkt schnell)
+   und quittiert mit dauerhaft leuchtender LED; dieser Assistent geht dort weiter.</div>
+   ${chk("g_stay","Ich behalte das Original-Mainboard und nutze den XIAO dauerhaft als Gateway",false)}`,
+  load:()=>{const yn=b=>b?"<span class='ok'>ja</span>":"<span class='err'>noch nicht</span>";$("g_on").innerHTML=yn(W.original_online);$("g_regs").innerHTML=yn(W.regs);
+   $("g_prog").innerHTML=yn(W.programs);$("g_bak").innerHTML=W.backups?"<span class='ok'>"+W.backups+"</span>":yn(false);show("g_done",W.regs&&W.backups>0)},poll:true,
+  next:async()=>{if($("g_stay").checked)return true;wmsg(W.regs&&W.backups?"Setze den XIAO jetzt auf das neue Mainboard um; der Assistent geht dort weiter.":"Warte, bis die Daten gelesen und gespeichert sind.",W.regs&&W.backups);return false}},
+ nomb:{t:"Kein Mainboard gefunden",html:()=>`<p>Kein Controller eines neuen Mainboards antwortet, daher läuft der XIAO als Gateway. Für eine Einrichtung ohne Migration stecke den XIAO
+   auf das neue Mainboard und schalte das Gerät ein (die Platine wird vom Gerät versorgt, nicht über USB-C). Der Assistent geht dort weiter.</p>`,next:async()=>false},
+ need:{t:"Keine Daten eines Original-Mainboards",html:()=>`<p>Dieser XIAO hat noch keine Daten eines Original-Mainboards gespeichert. Für die Migration: Gerät ausschalten, das
+   Original-Mainboard wieder einbauen (oder drin lassen), den XIAO vom neuen Mainboard nehmen und so verdrahtet an das Original
+   anschließen. Er startet dann als Gateway, und dieser Assistent zeigt, wann die Daten gespeichert sind.</p>${WIRING}${LEDHELP}<p class="l">Oder geh zurück und wähle „Ohne Migration“.</p>`,next:async()=>false},
+ unit:{t:"Einstellungen des Geräts",html:()=>{const u=W.unit||{},mig=W.restore=="original"||W.restore=="backup";
+   return (mig?`<div class="note"><b>Übernommen aus ${W.restore=="original"?"dem Original-Mainboard":"der Sicherung"}.</b> Prüfe die Werte.</div>`:
+    `<div class="note">Ohne Migration lässt sich die Fernbedienung nicht nutzen (außer du kennst ihre Funkadresse), und diese Werte müssen zur
+    Auslegung deiner Anlage passen: Entnimm sie dem Inbetriebnahmeprotokoll oder frag den Planer.</div>`)+
+   `<label>Gerät</label><select id="u_variant"><option value="0">Avent P300</option><option value="1">Avent P450</option></select>
+   <label>Grundvolumenstrom auf Stufe 2 (m³/h)</label><input id="u_base_flow" type="number">
+   <label>Stufe 1 / Stufe 3 in % von Stufe 2</label><div class="row"><input id="u_level1_pct" type="number" style="width:48%"><input id="u_level3_pct" type="number" style="width:48%"></div>
+   <label>Zuluft in % der Abluft</label><input id="u_supply_ratio_pct" type="number">
+   <label>Bypass: T max / T min (°C)</label><div class="row"><input id="u_bypass_tmax" type="number" style="width:48%"><input id="u_bypass_tmin" type="number" style="width:48%"></div>
+   <label>Funkadresse der Fernbedienung (dezimal, 64250 = unbekannt)</label><input id="u_radio_addr" type="number">
+   ${chk("u_bypass_enabled","Bypassklappe eingebaut",u.bypass_enabled!==0)}${chk("u_heater","Vorheizregister eingebaut (J3/J8)",!!u.heater)}
+   ${chk("u_fireplace","Feuerstätte im Gebäude (Frostabschaltung statt unbalanciertem Frostzyklus)",u.fireplace==1)}
+   ${chk("u_weekly_cal","Wöchentliche Kalibrierung (wie das Original)",u.weekly_cal!==0)}`},
+  load:()=>{const u=W.unit||{};["variant","base_flow","level1_pct","level3_pct","supply_ratio_pct","bypass_tmax","bypass_tmin","radio_addr"].forEach(k=>{if(u[k]!==undefined)$("u_"+k).value=u[k]})},
+  next:async()=>{const u={};["variant","base_flow","level1_pct","level3_pct","supply_ratio_pct","bypass_tmax","bypass_tmin","radio_addr"].forEach(k=>{if($("u_"+k).value!=="")u[k]=+$("u_"+k).value});
+   ["bypass_enabled","heater","weekly_cal"].forEach(k=>u[k]=$("u_"+k).checked?1:0);const f=(W.unit||{}).fireplace;u.fireplace=$("u_fireplace").checked?1:(f==1?0:f||0);
+   await api("/api/wizard",json({unit:u}));return true}},
+ sensors:{t:"Sensoren",html:()=>`<p>Was das Mainboard gefunden hat:</p><table id="s_tab"></table><p id="s_press"></p>
+   <button onclick="wzRescan()">Erneut suchen</button>`,poll:true,
+  load:()=>{const h=W.hw||{},yn=b=>b?"<span class='ok'>gefunden</span>":"<span class='l'>nicht gefunden</span>";
+   let r=`<tr><td>Drucksensor Abluft/Fortluft (SDP810, J20)</td><td>${yn(h.sdp_exhaust)}</td></tr><tr><td>Drucksensor Außenluft/Zuluft (SDP810, J20)</td><td>${yn(h.sdp_supply)}</td></tr>
+    <tr><td>Original-Druckplatine (J7)</td><td>${yn(h.j7)}</td></tr><tr><td>Uhr (RTC)</td><td>${yn(h.rtc)}</td></tr><tr><td>I²C-Multiplexer</td><td>${yn(h.tca)}</td></tr>`;
+   (W.ports||[]).forEach((m,i)=>{r+=`<tr><td>Sensoranschluss ${i+1} (J3${i})</td><td>${m?KIND.filter((k,b)=>m&(1<<b)).join(", "):"<span class='l'>leer</span>"}</td></tr>`});$("s_tab").innerHTML=r;
+   $("s_press").innerHTML=h.sdp_exhaust&&h.sdp_supply?"<span class='ok'>Beide SDP810 gefunden: Sie werden für die Kalibrierung verwendet.</span>":h.j7?"<span class='ok'>Die Original-Druckplatine an J7 wird für die Kalibrierung verwendet.</span>":
+    h.sdp_exhaust||h.sdp_supply?"<span class='err'>Nur ein SDP810 antwortet: Prüfe das Flachbandkabel an J20.</span>":"<span class='err'>Keine Drucksensoren: Das Gerät läuft mit festen Drehzahlen, eine Kalibrierung ist nicht möglich.</span>"},
+  next:async()=>true},
+ air:{t:"Luftqualität",html:()=>{const u=W.unit||{};
+   return `<p>Der CO₂-Sensor sitzt in der Abluft (Mischluft aller Räume). Mit der Bedarfsregelung folgt der Volumenstrom CO₂ und Feuchte
+    innerhalb der Grenzen jeder Stufe; die Profile stellst du auf der Seite „Regelung“ ein.</p>
+   ${chk("a_demand","Bedarfsregelung (Stufe 1 Nacht, 2 Normal, 3 Stoßlüften; 1F wie das Original)",!!u.demand)}${chk("a_co2_baseline","CO₂-Grundlinienkorrektur",u.co2_baseline!==0)}
+   <label>Angenommenes CO₂ außen (ppm)</label><input id="a_co2_outdoor" type="number">`},
+  load:()=>{const u=W.unit||{};if(u.co2_outdoor!==undefined)$("a_co2_outdoor").value=u.co2_outdoor},
+  next:async()=>{const u={};if($("a_co2_outdoor").value!=="")u.co2_outdoor=+$("a_co2_outdoor").value;
+   ["demand","co2_baseline"].forEach(k=>u[k]=$("a_"+k).checked?1:0);
+   await api("/api/wizard",json({unit:u}));return true}},
+ maint:{t:"Wartungszähler",html:()=>`<p>Welche Zähler sollen dich erinnern? Sie zählen Betriebsstunden des Geräts; zu jedem gibt es eine kurze Anleitung.</p><div id="m_list"></div>
+   <label>Filter der Räume (Abluftventile): ein Zähler pro Raum</label><div class="row"><input id="m_room" placeholder="Raum (z. B. Bad)" style="max-width:220px"><button onclick="wzRoom()">Hinzufügen</button></div>`,
+  load:async()=>{const m=await (await api("/api/maintenance")).json();W.maint=m.items;$("m_list").innerHTML=m.items.map(i=>chk("m_"+i.id,esc(i.name)+` <span class="l">alle ${i.interval_h} h</span>`,m.asked?i.enabled:true)).join("")},
+  next:async()=>{await api("/api/maintenance",json({asked:true,enable_all:false}));await api("/api/maintenance",json({items:W.maint.map(i=>({id:i.id,enabled:$("m_"+i.id).checked}))}));return true}},
+ mail:{t:"E-Mail",html:()=>`<p>Das Modul kann Mails senden (SMTP über TLS, Port 465). Lass den Server leer, um das zu überspringen.</p>
+   <label>SMTP-Server</label><input id="e_host"><label>Port</label><input id="e_port" type="number"><label>Benutzer</label><input id="e_user">
+   <label>Passwort</label><input id="e_pass" type="password"><label>Absenderadresse</label><input id="e_from"><label>Empfänger (durch Komma getrennt)</label><input id="e_to">
+   ${chk("e_on_fault","Mail bei einer Störung des Geräts",true)}${chk("e_on_offline","Mail, wenn das Gerät 10 min nicht antwortet",true)}${chk("e_on_maint","Mail, wenn ein Wartungszähler fällig ist",true)}
+   ${chk("e_on_report","Regelmäßige Statusmail (Filter und Wartungszähler, Kalibrierung)",false)}
+   <label>Intervall der Statusmail (Tage)</label><input id="e_report_days" type="number" min="1" max="365">`,
+  load:async()=>{const n=await (await api("/api/notify")).json();["host","port","user","from","to","report_days"].forEach(k=>$("e_"+k).value=n[k]);
+   if(n.host)["on_fault","on_offline","on_maint","on_report"].forEach(k=>$("e_"+k).checked=n[k]);$("e_pass").placeholder=n.pass_set?"(gesetzt)":""},
+  next:async()=>{const o={enabled:!!$("e_host").value};["host","user","from","to"].forEach(k=>o[k]=$("e_"+k).value);o.port=+$("e_port").value||465;o.report_days=+$("e_report_days").value||30;
+   ["on_fault","on_offline","on_maint","on_report"].forEach(k=>o[k]=$("e_"+k).checked);if($("e_pass").value)o.pass=$("e_pass").value;await api("/api/notify",json(o));return true}},
+ zigbee:{t:"Zigbee",html:()=>`<p>Das Modul kann zusätzlich zum WLAN einem Zigbee-Netz als Endgerät beitreten (z. B. ZHA in Home Assistant). Wähle, was es veröffentlicht:</p>
+   ${chk("z_on","Zigbee einschalten",false)}<div id="z_items">${ZB.map(z=>chk("z_"+z[0],zbl(z),!zbNa(z[0]),!!zbNa(z[0]))).join("")}</div>
+   <div class="note">Nach dem Neustart sucht das Modul ein offenes Zigbee-Netz: Schalte deinen Koordinator in den Kopplungsmodus („Gerät hinzufügen“). Eine spätere
+   Änderung der Auswahl braucht eine neue Kopplung. Nur Endgerät, es leitet nicht für andere Geräte weiter.</div>`,
+  load:async()=>{const s=await (await api("/api/settings")).json();$("z_on").checked=s.zigbee;ZB.forEach(z=>$("z_"+z[0]).checked=!!(s.zigbee_items&z[0])&&!zbNa(z[0]))},
+  next:async()=>{let m=0;ZB.forEach(z=>{if($("z_"+z[0]).checked)m|=z[0]});W.zb={zigbee:$("z_on").checked,zigbee_items:m>>>0};return true}},
+ done:{t:"Abschluss",html:()=>`<p>Die Einrichtung ist abgeschlossen. Alles lässt sich später in den Reitern der Weboberfläche ändern.</p>`+
+   (I.mode=="avr"&&W.cal!==1?chk("d_cal","Erste Kalibrierung jetzt starten (etwa 5-15 min; Filter sauber, Ventile eingestellt, alle Türen des Geräts geschlossen)",(W.hw||{}).sdp_exhaust&&(W.hw||{}).sdp_supply||(W.hw||{}).j7):"")+
+   `<div class="note">Bewahre eine Kopie der Einstellungen auf: <button onclick="dl('/api/backup',bkName())">Sicherung herunterladen</button></div>`,
+  next:async()=>{if($("d_cal")&&$("d_cal").checked)await api("/api/wizard",json({calibrate:true}));await api("/api/wizard",json({done:true}));
+   if(W.zb){await api("/api/settings",json(W.zb));wmsg("Neustart …",true);setTimeout(()=>location.reload(),8000);return false}location.reload();return false}}};
+function wzBuild(){wz=[];if(I.wifi_setup){wz=["wifi"];return}
+  if(location.protocol!="https:"&&!I.https&&!W.tls.own)wz.push("tls");wz.push("path");
+  if(I.mode=="gateway")wz.push(wzPath=="new"?"nomb":"gw");
+  else{const have=W.restore=="original"||W.restore=="backup";if(wzPath!="new"&&!have&&!W.backups)wz.push("need");wz.push("unit","sensors","air")}
+  wz.push("maint","mail");if(I.zigbee)wz.push("zigbee");wz.push("done")}
+async function wzLoad(){W=Object.assign(W,await (await api("/api/wizard")).json());if(!W.tls)W.tls=await (await api("/api/tls")).json()}
+async function wzShow(){clearInterval(timer);const st=STEPS[wz[wi]];$("wz_title").textContent=st.t;$("wz_pos").textContent="Schritt "+(wi+1)+" von "+wz.length;wmsg("");
+  $("wz_body").innerHTML=st.html();$("wz_back").disabled=wi==0;$("wz_next").textContent=wz[wi]=="done"?"Abschließen":"Weiter";try{localStorage.setItem("p300wz",wz[wi])}catch(e){}
+  try{if(st.load)await st.load()}catch(e){wmsg(e.message)}
+  if(st.poll)timer=setInterval(async()=>{try{await wzLoad();st.load()}catch(e){}},3000)}
+async function wzNext(){try{if(await STEPS[wz[wi]].next()){const cur=wz[wi];await wzLoad();const k=wz.indexOf(cur);wi=Math.min((k<0?wi:k)+1,wz.length-1);wzShow()}}catch(e){wmsg(e.message)}}
+function wzGo(d){wi=Math.max(0,wi+d);wzShow()}
+async function wzSkip(){if(!confirm("Den Assistenten verlassen? Er wird nicht wieder angezeigt; alle Einstellungen findest du in den Reitern."))return;try{if(!I.wifi_setup)await api("/api/wizard",json({done:true}))}catch(e){}clearInterval(timer);show("wiz",false);start()}
+async function wzCa(){try{const x=$("wz_extra").value.trim().toLowerCase(),cur=W.tls.names.split(",")[2]||"";
+  if(x!=cur||W.tls.names_changed){await api("/api/tls",json({host_extra:x}));if(W.tls.ca)await api("/api/tls",json({new_ca:true}))}
+  const b=await (await fetch("/api/ca.crt")).blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=I.host+"-ca.crt";a.click();
+  W.tls=await (await api("/api/tls")).json();$("wz_fp").textContent="SHA-256-Fingerabdruck: "+W.tls.ca_sha256}catch(e){wmsg(e.message)}}
+async function wzRescan(){try{await api("/api/wizard",json({rescan:true}));wmsg("Suche …",true)}catch(e){wmsg(e.message)}}
+async function wzRoom(){const r=$("m_room").value.trim();if(!r)return;try{await api("/api/maintenance",json({add_room:r}));$("m_room").value="";await STEPS.maint.load()}catch(e){wmsg(e.message)}}
+/* after the Wi-Fi step: the access point disappears, this computer goes back to its network; wait until the module
+ * answers there (no-cors probe: an opaque answer is enough), then open it with the token in the fragment (never sent
+ * to the server, removed from the address bar at once) */
+function wzJoin(){const url="http://"+I.host+".local/",t0=Date.now(),u=esc(url);clearInterval(timer);
+  const say=(h,ok)=>{$("wz_msg").innerHTML=h;$("wz_msg").className=ok?"ok":"err"};
+  const go=()=>location.href=url+"#token="+encodeURIComponent(token);
+  const tick=async()=>{const s=Math.round((Date.now()-t0)/1000);
+    say(`Neustart und Verbindung mit deinem Netz (${s} s). Dieser Rechner muss wieder in deinem Netz sein. Dann öffnet sich ${u} von selbst; wenn nicht: <a href="${u}">öffnen</a> und mit dem Admin-Token anmelden.`,true);
+    if(s<8)return;try{await fetch(url+"api/info",{mode:"no-cors",cache:"no-store"});clearInterval(timer);go()}catch(e){}
+    if(s>120){clearInterval(timer);say(`Das Modul hat unter ${u} nicht geantwortet. Prüfe, ob dieser Rechner im selben Netz ist. Kann sich das Modul nicht verbinden (z. B. falsches Passwort): seine BOOT-Taste 10 s halten, bis die LED leuchtet, loslassen und die Einrichtung neu beginnen.`)}};
+  tick();timer=setInterval(tick,2000)}
+async function wizard(){try{await wzLoad();wzBuild();let last="";try{last=localStorage.getItem("p300wz")||""}catch(e){}wi=Math.max(0,wz.indexOf(last));show("setup",false);show("wiz",true);wzShow()}catch(e){if(token)msg(e.message)}}
+/* the AVR reports its version a moment after the XIAO starts: ask /api/info again, at most every 30 s */
+let infoT=0;function infoAgain(){if(Date.now()-infoT<30000)return;infoT=Date.now();fetch("/api/info").then(r=>r.json()).then(i=>{I=i}).catch(()=>{})}
+function boot(){fetch("/api/info").then(r=>r.json()).then(i=>{I=i;$("title").textContent=i.name||"P300";document.title=i.name||"P300";show("setup",false);
+  if(i.setup){token="";save();show("setup",true);return} /* a stored token is from before a reset or of another module (same address 192.168.4.1) */if(!token){show("login",true);return}
+  if(i.wizard||i.wifi_setup)wizard();else start()})}
+boot();
+</script>
+</body>
+</html>

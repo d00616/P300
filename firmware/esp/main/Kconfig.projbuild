@@ -1,0 +1,62 @@
+menu "P300"
+    # The mode is detected at start: AVR on UPDI (D2/D3) = mainboard, otherwise gateway (device.c)
+    # XIAO ESP32-C6: D6 = GPIO16, D7 = GPIO17, D8 = GPIO19, D9 = GPIO20. Gateway (user 12.12.2026, same pins as the
+    # gateway test on the new mainboard): the mainboard side is always D6/D7 (original COM connector, or the AVR link),
+    # the remote control D8/D9 (each through 1 kOhm). D2/D3 (UPDI, mode detection) stay unconnected in gateway mode.
+    # Until 12.12.2026 the gateway used D0/D2 to the mainboard and D6/D7 to the remote control (gateway board, removed).
+    config P300_FB_TX_GPIO
+        int "Gateway: TX to the remote control (radio module RX, D8)"
+        default 19
+    config P300_FB_RX_GPIO
+        int "Gateway: RX from the remote control (D9)"
+        default 20
+    config P300_MB_TX_GPIO
+        int "Gateway: TX to the mainboard (its RX, D6; the AVR link on the new mainboard)"
+        default 16
+    config P300_MB_RX_GPIO
+        int "Gateway: RX from the mainboard (its TX, D7)"
+        default 17
+    config P300_AVR_TX_GPIO
+        int "AVR link: TX (D6)"
+        default 16
+    config P300_AVR_RX_GPIO
+        int "AVR link: RX (D7)"
+        default 17
+    # XIAO ESP32-C6: D2 = GPIO2 (UPDI TX through 1 kOhm, R2), D3 = GPIO21 (UPDI RX through 1 kOhm, R5)
+    config P300_UPDI_TX_GPIO
+        int "AVR mode: UPDI TX (D2)"
+        default 2
+    config P300_UPDI_RX_GPIO
+        int "AVR mode: UPDI RX (D3)"
+        default 21
+    # XIAO ESP32-C6: RF switch between the antenna on the module and the U.FL socket. GPIO3 low enables the switch,
+    # GPIO14 selects: low = antenna on the module, high = external antenna (Seeed wiki). -1: module without switch.
+    config P300_ANT_ENABLE_GPIO
+        int "Antenna switch: enable (active low), -1 = none"
+        default 3 if IDF_TARGET_ESP32C6
+        default -1
+    config P300_ANT_SELECT_GPIO
+        int "Antenna switch: select (high = external), -1 = none"
+        default 14 if IDF_TARGET_ESP32C6
+        default -1
+    # XIAO ESP32-C6: BOOT button on GPIO9 (low when pressed, pull-up on the module), user LED on GPIO15 (lit when
+    # low). Held >= 10 s while running: tokens and Wi-Fi are reset (backups stay). -1: not used.
+    config P300_RESET_BUTTON_GPIO
+        int "Reset button (BOOT, active low), -1 = none"
+        default 9 if IDF_TARGET_ESP32C6
+        default -1
+    config P300_LED_GPIO
+        int "LED (active low), -1 = none"
+        default 15 if IDF_TARGET_ESP32C6
+        default -1
+    config P300_ZIGBEE
+        bool "Zigbee end device (ESP32-C6 / -H2), switched on in the settings"
+        default y if IDF_TARGET_ESP32C6
+        select ZB_ENABLED
+    config P300_UPDATE_REPO
+        string "GitHub repository of the releases (owner/name)"
+        default "d00616/P300"
+    config P300_WIKI_URL
+        string "Wiki with the maintenance guides"
+        default "https://github.com/d00616/P300/wiki"
+endmenu

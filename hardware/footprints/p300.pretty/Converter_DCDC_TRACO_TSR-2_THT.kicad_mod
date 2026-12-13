@@ -1,0 +1,122 @@
+(footprint "Converter_DCDC_TRACO_TSR-2_THT"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "DCDC converter TRACO TSR 2 series, SIP3, 14.0 x 7.5 x 10.1 mm, pins 2.54 mm (datasheet TSR 2, rev. October 8, 2026, page 4)")
+	(tags "DCDC-Converter TRACO TSR-2")
+	(property "Reference" "REF**"
+		(at 2.5 -4.9 0)
+		(layer "F.SilkS")
+		(uuid "6722a45f-a6ab-46f3-8bd4-5f2f96308150")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Converter_DCDC_TRACO_TSR-2_THT"
+		(at 2.5 5.0 0)
+		(layer "F.Fab")
+		(uuid "163e1229-2704-4075-b3e9-9ef294dd6357")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a471d364-b5a9-4bf6-b798-3dd1bf3e9e19")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1d2c254f-e11f-42ee-8c22-1af6ccf44a2d")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -4.42 -3.61)
+		(end 9.58 3.89)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_rect
+		(start -4.54 -3.73)
+		(end 9.70 4.01)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+	)
+	(fp_rect
+		(start -4.67 -3.86)
+		(end 9.83 4.14)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(fp_circle
+		(center -3.4 -4.6)
+		(end -3.2 -4.6)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.5 2.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6fe70845-90dc-4023-8743-d7a7c7469a6c")
+	)
+	(pad "2" thru_hole oval
+		(at 2.54 0)
+		(size 1.5 2.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "80733ae6-2fcc-4d4e-a093-466e79e7fa86")
+	)
+	(pad "3" thru_hole oval
+		(at 5.08 0)
+		(size 1.5 2.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c4a485e6-d9b4-4d45-aa18-f1e89ad93a92")
+	)
+	(embedded_fonts no)
+)

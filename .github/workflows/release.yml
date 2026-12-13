@@ -1,0 +1,84 @@
+name: release
+
+# Tag vX.Y.Z -> build AVR and XIAO firmware (one image for both modes), write the manifest and create a DRAFT release
+# without signature. The signing key stays on a YubiKey: firmware/tools/sign-release.sh vX.Y.Z downloads the manifest,
+# signs it, uploads p300-manifest.sig and publishes the release. The XIAO fetches
+# https://github.com/<repo>/releases/latest/download/p300-manifest.txt (+ .sig); drafts are never "latest".
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  avr:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc binutils-avr
+      - name: Tag matches firmware/VERSION
+        run: test "$GITHUB_REF_NAME" = "v$(cat firmware/VERSION)" || { echo "tag $GITHUB_REF_NAME, VERSION $(cat firmware/VERSION)"; exit 1; }
+      - run: make -C firmware/lib test && make -C firmware/esp/test test && make -C firmware/avr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p300-avr
+          path: |
+            firmware/avr/build/p300-avr.hex
+            firmware/avr/build/p300-avr.img
+
+  esp:
+    needs: avr
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.4.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git describe -> firmware version = tag
+      - uses: actions/download-artifact@v4
+        with:
+          name: p300-avr
+          path: firmware/avr/build
+      - name: Build
+        shell: bash
+        working-directory: firmware/esp
+        run: |
+          . $IDF_PATH/export.sh
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test -f main/update_key.pem || { echo "main/update_key.pem missing: releases must be verifiable"; exit 1; }
+          idf.py build
+          (cd ../updater && idf.py build)
+          mkdir -p out && cp build/p300-esp.bin out/p300-esp.bin
+          cp ../updater/build/p300-updater.bin out/p300-updater.bin
+          cp build/bootloader/bootloader.bin out/bootloader.bin
+          cp build/partition_table/partition-table.bin out/partition-table.bin
+          cp build/ota_data_initial.bin out/ota_data_initial.bin
+          # one file for the first flash over USB (offset 0): bootloader, partition table, main and update firmware
+          esptool.py --chip esp32c6 merge_bin -o out/p300-xiao-full.bin --flash_mode dio --flash_size 4MB \
+            0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin \
+            0xf000 build/ota_data_initial.bin 0x20000 build/p300-esp.bin 0x2A0000 ../updater/build/p300-updater.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp
+          path: firmware/esp/out/
+
+  publish:
+    needs: esp
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+          merge-multiple: true
+      - run: pip install cryptography
+      - name: Manifest
+        run: |
+          python3 firmware/tools/release.py pack --version "$GITHUB_REF_NAME" --out dist xiao=art/p300-esp.bin
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          cp art/p300-avr.hex art/bootloader.bin art/partition-table.bin art/p300-updater.bin art/p300-xiao-full.bin art/ota_data_initial.bin dist/
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "$GITHUB_REF_NAME" --generate-notes

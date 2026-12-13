@@ -1,0 +1,7 @@
+## mDNS: the device answers to <host>.local (the name its TLS certificate is issued for)
+dependencies:
+  espressif/mdns: "^1.4.0"
+  ## Zigbee end device (main/zigbee.c, CONFIG_P300_ZIGBEE)
+  espressif/esp-zigbee-lib: "~1.6.0"
+  espressif/esp-zboss-lib: "~1.6.0"
+  idf: ">=5.4"

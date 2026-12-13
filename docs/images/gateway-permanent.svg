@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" width="780" height="380" fill="none" stroke="#222" stroke-width="1.5">
+<style>text{font:13px sans-serif;fill:#222;stroke:none}.s{font-size:11px;fill:#555}.b{font-weight:bold}</style>
+<rect width="780" height="380" fill="#fff" stroke="none"/>
+<rect x="20" y="40" width="140" height="290" rx="6"/>
+<text x="90" y="28" text-anchor="middle" class="b">Original-Mainboard</text>
+<text x="90" y="350" text-anchor="middle" class="s">Stecker „COM“ (2 × 4)</text>
+<rect x="620" y="40" width="140" height="290" rx="6"/>
+<text x="690" y="16" text-anchor="middle" class="b">Funkmodul der</text><text x="690" y="32" text-anchor="middle" class="b">Fernbedienung</text>
+<text x="690" y="350" text-anchor="middle" class="s">Flachbandkabel (2 × 4)</text>
+<text x="690" y="14" text-anchor="middle"></text>
+<rect x="320" y="170" width="150" height="160" rx="6"/>
+<text x="395" y="196" text-anchor="middle" class="b">XIAO ESP32-C6</text>
+<text x="395" y="372" text-anchor="middle" class="s">Versorgung über USB-C (5 V)</text>
+<rect x="370" y="326" width="50" height="12" rx="3" fill="#fff"/>
+<text x="150" y="74" text-anchor="end">1  +12 V</text>
+<circle cx="160" cy="70" r="3.5" fill="#222"/>
+<text x="150" y="124" text-anchor="end">7  GND</text>
+<circle cx="160" cy="120" r="3.5" fill="#222"/>
+<text x="150" y="224" text-anchor="end">3  TxD</text>
+<circle cx="160" cy="220" r="3.5" fill="#222"/>
+<text x="150" y="294" text-anchor="end">5  RxD</text>
+<circle cx="160" cy="290" r="3.5" fill="#222"/>
+<text x="630" y="74" text-anchor="start">1  +12 V</text>
+<circle cx="620" cy="70" r="3.5" fill="#222"/>
+<text x="630" y="124" text-anchor="start">7  GND</text>
+<circle cx="620" cy="120" r="3.5" fill="#222"/>
+<text x="630" y="224" text-anchor="start">3  RxD</text>
+<circle cx="620" cy="220" r="3.5" fill="#222"/>
+<text x="630" y="294" text-anchor="start">5  TxD</text>
+<circle cx="620" cy="290" r="3.5" fill="#222"/>
+<text x="690" y="50" text-anchor="middle"></text>
+<text x="690" y="28" text-anchor="middle"></text>
+<path d="M160 70 L620 70"/>
+<text x="390" y="64" text-anchor="middle" class="s">+12 V durchverbunden (Versorgung des Funkmoduls)</text>
+<path d="M160 120 L620 120"/>
+<circle cx="395" cy="120" r="3.5" fill="#222"/>
+<path d="M395 120 L395 170"/>
+<text x="402" y="160" text-anchor="start" class="s">GND</text>
+<text x="390" y="114" text-anchor="middle" class="s">GND</text>
+<path d="M160 220 L320 220"/>
+<rect x="216" y="212" width="48" height="16" fill="#fff"/>
+<text x="240" y="207" text-anchor="middle" class="s">1 kΩ</text>
+<text x="328" y="224" text-anchor="start">D7 (RX)</text>
+<path d="M160 290 L320 290"/>
+<rect x="216" y="282" width="48" height="16" fill="#fff"/>
+<text x="240" y="277" text-anchor="middle" class="s">1 kΩ</text>
+<text x="328" y="294" text-anchor="start">D6 (TX)</text>
+<path d="M470 220 L620 220"/>
+<rect x="521" y="212" width="48" height="16" fill="#fff"/>
+<text x="545" y="207" text-anchor="middle" class="s">1 kΩ</text>
+<text x="462" y="224" text-anchor="end">D8 (TX)</text>
+<path d="M470 290 L620 290"/>
+<rect x="521" y="282" width="48" height="16" fill="#fff"/>
+<text x="545" y="277" text-anchor="middle" class="s">1 kΩ</text>
+<text x="462" y="294" text-anchor="end">D9 (RX)</text>
+<path d="M293 215 L300 220 L293 225" />
+<path d="M187 285 L180 290 L187 295" />
+<path d="M593 215 L600 220 L593 225" />
+<path d="M497 285 L490 290 L497 295" />
+</svg>

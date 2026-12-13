@@ -1,0 +1,13 @@
+{
+  "board": {
+    "design_settings": {
+      "rule_severities": {
+        "starved_thermal": "warning"
+      }
+    }
+  },
+  "meta": {
+    "filename": "p300-mainboard-only.kicad_pro",
+    "version": 3
+  }
+}

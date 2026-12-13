@@ -1,0 +1,5 @@
+# P300 update firmware for the XIAO: only downloads the main firmware (see ../lib/update_job.h, README.md)
+cmake_minimum_required(VERSION 3.16)
+set(EXTRA_COMPONENT_DIRS ${CMAKE_CURRENT_LIST_DIR}/../esp/components)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(p300-updater)

@@ -1,0 +1,55 @@
+name: firmware
+
+on:
+  push:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  pull_request:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+
+jobs:
+  avr:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install AVR toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc binutils-avr
+      - name: Host tests (library, XIAO logic)
+        run: |
+          make -C firmware/lib test
+          make -C firmware/esp/test test
+      - name: AVR firmware
+        run: make -C firmware/avr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p300-avr
+          path: |
+            firmware/avr/build/p300-avr.hex
+            firmware/avr/build/p300-avr.img
+
+  esp:
+    needs: avr
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: p300-avr
+          path: firmware/avr/build
+      - name: ESP firmware
+        shell: bash
+        working-directory: firmware/esp
+        run: |
+          . $IDF_PATH/export.sh
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          idf.py build
+          idf.py size
+          (cd ../updater && idf.py build && idf.py size)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p300-esp
+          path: |
+            firmware/esp/build/p300-esp.bin
+            firmware/updater/build/p300-updater.bin
+            firmware/esp/build/bootloader/bootloader.bin
+            firmware/esp/build/partition_table/partition-table.bin

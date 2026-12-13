@@ -1,0 +1,3 @@
+Designator,Qty,Manufacturer,MPN,Value,Footprint,LCSC,Description
+"C1,C2",2,,,100n,C_0805_Disc_P5.08mm_Combo,C49678,"MLCC X7R 100 nF 0805 (footprint also takes a THT capacitor, pitch 5.08)"
+J70,1,,,SDP810 x2,IDC-Header_2x05_P2.54mm_Vertical,C598984,"Amphenol 75869-101LF box header 2x5, 2.54 mm, ribbon cable 1:1 to mainboard J20"

@@ -1,0 +1,11 @@
+#VRML V2.0 utf8
+# Littelfuse_646_648_fuse.wrl: own simplified model (hardware/3dmodels/own/make_models.py)
+Transform { translation 4.4488 -0.0000 0.7874 children Shape { appearance Appearance { material Material { diffuseColor 0.08 0.08 0.08 transparency 0.00 } } geometry Box { size 10.1575 2.9528 1.5748 } } }
+Transform { translation 0.3150 -0.0000 2.9528 children Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.72 transparency 0.00 } } geometry Box { size 1.1024 2.0472 2.7559 } } }
+Transform { translation 8.5827 -0.0000 2.9528 children Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.72 transparency 0.00 } } geometry Box { size 1.1024 2.0472 2.7559 } } }
+Transform { translation 4.4488 0.0000 3.4646 rotation 0 0 1 1.5708 children Shape { appearance Appearance { material Material { diffuseColor 0.85 0.90 0.95 transparency 0.30 } } geometry Cylinder { radius 0.9843 height 7.8740 } } }
+Transform { translation 1.3976 0.0000 3.4646 rotation 0 0 1 1.5708 children Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.72 transparency 0.00 } } geometry Cylinder { radius 1.0039 height 1.7717 } } }
+Transform { translation 7.5000 0.0000 3.4646 rotation 0 0 1 1.5708 children Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.72 transparency 0.00 } } geometry Cylinder { radius 1.0039 height 1.7717 } } }
+Transform { translation 4.4488 -0.0000 2.8543 children Shape { appearance Appearance { material Material { diffuseColor 0.90 0.95 1.00 transparency 0.75 } } geometry Box { size 10.4724 3.5433 5.7087 } } }
+Transform { translation 0.0000 -0.0000 -0.5906 children Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.72 transparency 0.00 } } geometry Box { size 0.3937 0.3937 1.1811 } } }
+Transform { translation 8.8976 -0.0000 -0.5906 children Shape { appearance Appearance { material Material { diffuseColor 0.75 0.75 0.72 transparency 0.00 } } geometry Box { size 0.3937 0.3937 1.1811 } } }

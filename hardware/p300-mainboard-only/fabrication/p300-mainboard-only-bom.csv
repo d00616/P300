@@ -1,0 +1,95 @@
+Qty;References;Value;Footprint;LCSC;Part / ordering note
+1;BZ1;Buzzer 12V;Buzzer_Beeper:Buzzer_12x9.5RM7.6;C96079;aktiver Summer 12 V (8-16 V), D 12 mm RM 7,6 (THT), Huaneng TMB12A12
+1;C1;220u 25V;Capacitor_THT:CP_Radial_D8.0mm_P3.50mm;;Elko 220 uF 25 V, 105 °C Long-Life, D 8 mm RM 3,5 (Nichicon UHE1E221MPD), Pufferung 12 V
+1;C15;22u 25V;Capacitor_SMD:C_1206_3216Metric;C12891;Stützkondensator 5 V am XIAO (Spitzenstrom beim Senden)
+20;C17, C8, C5, C9, C37, C38, C41, C42, C43, C44, C6, C18, C94, C60, C62, C74, C76, C78, C69, C70;100n;Capacitor_SMD:C_0805_2012Metric;C49678;MLCC X7R/X5R, 100n
+2;C2, C3;22u 25V;Capacitor_SMD:C_1206_3216Metric;C12891;MLCC X7R/X5R, 22u 25V
+1;C4;10u;Capacitor_SMD:C_1206_3216Metric;C13585;MLCC X7R/X5R, 10u
+2;C7, C10;1u;Capacitor_SMD:C_0805_2012Metric;C28323;MLCC X7R/X5R, 1u
+1;D6;B5819W;Diode_SMD:D_SOD-123;C8598;Schottky B5819W: 5 V zum XIAO, keine Rückspeisung über dessen USB-C
+1;D7;B5819W;Diode_SMD:D_SOD-123;C8598;Schottky B5819W: Verpolschutz der Backup-Zelle (Anode am Stecker)
+1;D91;Run;LED_SMD:LED_0805_2012Metric;C2297;LED 0805 (Run)
+1;D92;Fault;LED_SMD:LED_0805_2012Metric;C84256;LED 0805 (Fault)
+1;F1;T 4A;Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open;C3204125;"Sicherungshalter Schurter OGN 0031.8201 (5x20, THT), Kappe Schurter 0853.0576 (mit Klemme) von Hand aufstecken; Sicherung 5x20 T 4 A 250 V (z. B. Littelfuse 0215004.MXP)"
+1;F2;200mA;Fuse:Fuse_1206_3216Metric;C207035;PTC 200 mA, 1206 (Versorgung FB/Erweiterung an J9 Pin 7)
+1;F3;100mA;Fuse:Fuse_1206_3216Metric;C2892414;PTC 100 mA, 1206 (Versorgung alte Drucksensorplatine)
+3;FID1, FID2, FID3;fiducial;Fiducial:Fiducial_1mm_Mask2mm;;Passmarke Kantenschiene (nicht bestücken)
+3;H1, H2, H3;Ø4;MountingHole:MountingHole_3.7mm;;Befestigungsloch, NPTH, Kupferabstand zu Netz >= 3 mm
+1;H4;PE;MountingHole:MountingHole_3.7mm_Pad_Via;;Befestigungsloch mit Lötring: Schutzleiter über den Metallbolzen (RV2/RV3 gegen PE)
+1;J1;Mains;Connector_Molex:Molex_Mini-Fit_Jr_5566-02A_2x01_P4.20mm_Vertical;C234186;Molex Mini-Fit Jr 2x1 (wie Original J1)
+1;J13;12V lab supply;Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical;C492401;Stiftleiste 1x2 (Einspeisung Labornetzteil, optional bestücken)
+1;J14;UPDI;Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical;C2937625;Stiftleiste 1x3 (UPDI: 3V3, UPDI, GND)
+1;J15;IO GND 3V3 nc ALM E1 E2 12V;Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical;C492407;Stiftleiste 1x8 (1 IO/PD0, 2 GND, 3 +3V3, 4 frei, 5 Alarm (K1-Treiber), 6 EXT1, 7 EXT2, 8 +12V) für externe Relais und Schaltungen, optional bestücken
+1;J16;RTC bat. 2=+;Connector_JST:JST_SH_BM02B-SRSS-TB_1x02-1MP_P1.00mm_Vertical;C160388;JST BM02B-SRSS-TB (SH 1,0 mm, 2-polig stehend), passend zum RTC-Akku des Raspberry Pi 5
+1;J17;3V3 D1 D4 D10 D5 D9 D8 GND;Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical;C492407;Stiftleiste 1x8 (XIAO: 1 3V3, 2 D1, 3 D4, 4 D10, 5 D5, 6 D9, 7 D8, 8 GND), optional bestücken
+1;J18;RTC bat. PicoBlade 2=+;Connector_Molex:Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical;;"Molex 53047-0210 (PicoBlade 1,25 mm, 2-polig stehend, THT), Gegenstück Gehäuse Molex 51021-0200; für CMOS-Zellen CR2032 mit Kabel; von Hand löten"
+1;J19;5V GND;Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical;C492401;Stiftleiste 1x2 RM 2,54 (5 V / GND für externe Schaltungen, nicht abgesichert), optional bestücken
+1;J2;Fans/Bypass 230V;Connector_Molex:Molex_Mini-Fit_Jr_5566-08A_2x04_P4.20mm_Vertical;C293503;Molex Mini-Fit Jr 2x4, 39-28-1083 (wie Original J2): 1 L Abluft, 2 L Zuluft, 3 Bypass braun (bei jeder Fahrt), 4 Bypass weiß (zu), 5-7 N, 8 frei
+1;J20;SDP810 x2;Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical;C598984;Wannenstecker 2x5 RM 2,54 stehend, Flachbandkabel zur SDP810-Trägerplatine: 2/9 Abluft (wie Sensor 1), 4/7 Zuluft (wie Sensor 3)
+1;J3;Heater / Alarm;Connector_Molex:Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical;C471417;Molex Mini-Fit Jr 2x3 (wie Original J3): 1/4 potentialfreier Ausgang (Freigabe Heizregister, K4), 3/6 Störmelder (K1 COM/NO, schließt bei Störung), 2/5 mit 6 verbunden
+1;J30;Sensor 1;Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical;C168680;Wannenstecker 2x3 RM 2,54 stehend, Flachbandkabel zum Sensor-Node
+1;J31;Sensor 2;Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical;C168680;Wannenstecker 2x3 RM 2,54 stehend, Flachbandkabel zum Sensor-Node
+1;J32;Sensor 3;Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical;C168680;Wannenstecker 2x3 RM 2,54 stehend, Flachbandkabel zum Sensor-Node
+1;J33;Sensor 4;Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical;C168680;Wannenstecker 2x3 RM 2,54 stehend, Flachbandkabel zum Sensor-Node
+1;J34;Sensor 5;Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical;C168680;Wannenstecker 2x3 RM 2,54 stehend, Flachbandkabel zum Sensor-Node
+1;J4;Fan control;Connector_Molex:Molex_KK-254_AE-6410-08A_1x08_P2.54mm_Vertical;C240822;"Molex KK 254 senkrecht 1x8 (22-27-2081) wie Original; Pin 1 innen"
+1;J5;NTC T1-T4;Connector_Molex:Molex_KK-254_AE-6410-08A_1x08_P2.54mm_Vertical;C240822;Molex KK 254 senkrecht 1x8 RM 2,54 (22-27-2081), ersetzt J5+J6 des Originals
+1;J7;Pressure;Connector_Molex:Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical;C504991;Molex KK 254 senkrecht 1x4 (22-27-2041) wie Original J7 „P“
+1;J8;Aux;Connector_Molex:Molex_KK-254_AE-6410-08A_1x08_P2.54mm_Vertical;C240822;Molex KK 254 senkrecht 1x8 RM 2,54 wie Original J8
+1;J9;Expansion;Connector_IDC:IDC-Header_2x04_P2.54mm_Vertical;C598992;Wannenstecker 2x4 RM 2,54 (optional)
+1;JP1;cut for lab 12V;Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm;;Lötbrücke (Kupfer, geschlossen) - für die Entwicklung auftrennen
+1;K1;HF41F/12-ZS;p300:Relay_SPDT_HF41F_Finder34.51_Vertical;C157607;"Hongfa HF41F/12-ZS (6 A, Wechsler, 12 V, 4 kV Spule/Kontakt) (Störmelder, COM/NO), LCSC C157607; Alternative im selben Footprint: Finder 34.51.7.012"
+1;K2;HF41F/12-ZS;p300:Relay_SPDT_HF41F_Finder34.51_Vertical;C157607;"Hongfa HF41F/12-ZS (6 A, Wechsler, 12 V, 4 kV Spule/Kontakt) (Bypass ein), LCSC C157607; Alternative im selben Footprint: Finder 34.51.7.012"
+1;K3;HF41F/12-ZS;p300:Relay_SPDT_HF41F_Finder34.51_Vertical;C157607;"Hongfa HF41F/12-ZS (6 A, Wechsler, 12 V, 4 kV Spule/Kontakt), LCSC C157607; Alternative im selben Footprint: Finder 34.51.7.012; Ruhestellung = Winter (zu)"
+1;K4;HF41F/12-ZS;p300:Relay_SPDT_HF41F_Finder34.51_Vertical;C157607;"Hongfa HF41F/12-ZS (6 A, Wechsler, 12 V, 4 kV Spule/Kontakt) (potentialfreier Kontakt), LCSC C157607; Alternative im selben Footprint: Finder 34.51.7.012"
+1;LOGO1;OSHW;Symbol:OSHW-Logo2_9.8x8mm_SilkScreen;;nur Bestückungsdruck (Open-Source-Hardware-Logo), kein Bauteil
+7;MB200, MB201, MB202, MB203, MB206, MB207, MB208;mouse bites;p300:MouseBites_5mm;;Stempellöcher Steg Kantenschiene (nicht bestücken)
+1;PS1;IRM-10-12;Converter_ACDC:Converter_ACDC_MeanWell_IRM-10-xx_THT;C42418573;Mean Well IRM-10-12 (230 V -> 12 V, 10 W, 0,85 A), LCSC C42418573
+1;PS2;TSR 2-2450;p300:Converter_DCDC_TRACO_TSR-2_THT;;"Traco TSR 2-2450 (12 V -> 5 V, 2 A, pinkompatibel zur TSR 1); nicht bei LCSC"
+2;Q11, Q12;AO3400A;Package_TO_SOT_SMD:SOT-23;C20917;N-MOSFET AO3400A (SOT-23, logic level): PWM 0/12 V an den Steuereingang des Lüfters
+1;R1;10k;Resistor_SMD:R_0805_2012Metric;C17414;0805, Pull-up Reset
+1;R2;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, SerialUPDI: TX über 1k
+1;R3;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, 1k Serie UART AVR -> ESP
+2;R31, R32;100;Resistor_SMD:R_0805_2012Metric;C17408;0805, 100 Ohm Gate-Vorwiderstand (Flanken)
+2;R33, R34;4k7;Resistor_SMD:R_0805_2012Metric;C17673;0805, 4,7k Pull-up Steuereingang nach 12 V (2,6 mA, max. 10 mA)
+2;R35, R36;10k;Resistor_SMD:R_0805_2012Metric;C17414;0805, Pull-up Tacho (Open Collector)
+5;R37, R38, R80, R81, R92;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, 1 %, 1k
+2;R39, R40;10k;Resistor_SMD:R_0805_2012Metric;C17414;0805, Gate-Pull-up: Lüfter aus, solange der AVR-Pin hochohmig ist
+1;R4;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, 1k Serie UART ESP -> AVR
+4;R41, R42, R43, R44;2k7 0.1%;Resistor_SMD:R_0805_2012Metric;C326643;0805, 2,7 kOhm 0,1 %, 25 ppm
+4;R45, R46, R47, R48;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, 1 %, 1k: ESD-Strombegrenzung ADC-Pin
+1;R5;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, SerialUPDI: RX über 1k
+2;R52, R72;10k;Resistor_SMD:R_0805_2012Metric;C17414;0805, 1 %, 10k
+14;R55, R56, R57, R58, R100, R101, R102, R103, R104, R105, R106, R107, R108, R109;4k7;Resistor_SMD:R_0805_2012Metric;C17673;0805, 1 %, 4k7
+1;R6;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, 1k Serie AVR_IRQ (D0)
+2;R60, R62;20k;Resistor_SMD:R_0805_2012Metric;C4328;0805, Teiler 1-5 V -> ADC
+2;R61, R63;33k;Resistor_SMD:R_0805_2012Metric;C17633;0805, Teiler 1-5 V -> ADC
+1;R70;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, Filter DAC-Ausgang
+1;R71;20k;Resistor_SMD:R_0805_2012Metric;C4328;0805, 1 %, 20k
+1;R73;100;Resistor_SMD:R_0805_2012Metric;C17408;0805, Kurzschlussschutz Ausgang
+3;R74, R76, R78;33k;Resistor_SMD:R_0805_2012Metric;C17633;0805, Teiler 0-10 V
+3;R75, R77, R79;10k;Resistor_SMD:R_0805_2012Metric;C17414;0805, Teiler 0-10 V
+1;R82;10k;Resistor_SMD:R_0805_2012Metric;C17414;0805, Pull-up RX
+1;R91;100;Resistor_SMD:R_0805_2012Metric;C17408;0805, 1 %, 100
+1;R93;1k;Resistor_SMD:R_0805_2012Metric;C17513;0805, 1k Serie PD0 -> J15 (ESD-/Kurzschlussschutz)
+1;R94;470;Resistor_SMD:R_0805_2012Metric;C17710;0805, Schutzwiderstand Backup-Zelle
+1;RV1;S10K275;p300:RV_Disc_D12mm_W4.2mm_P7.5mm_Drill1.0;C125511;"TDK B72210S0271K101 (S10K275, 275 V AC, D 10 mm, RM 7,5); D 12 mm wie Original ist bei LCSC nicht gelistet, passt in denselben Footprint"
+1;RV2;S10K275;p300:RV_Disc_D12mm_W4.2mm_P7.5mm_Drill1.0;C125511;TDK B72210S0271K101 (S10K275), N gegen PE
+1;RV3;S10K275;p300:RV_Disc_D12mm_W4.2mm_P7.5mm_Drill1.0;C125511;TDK B72210S0271K101 (S10K275), L gegen PE
+1;SW1;Reset;Button_Switch_THT:SW_PUSH_6mm_H5mm;C183624;"Taster 6 x 6 mm THT (SOFNG TS-1102-5516, LCSC C183624; Lieferbarkeit prüfen, jeder 6x6-THT-Taster passt): Neustart / Werksreset des AVR"
+4;TH1, TH2, TH3, TH4;tooling hole;p300:ToolingHole_1.152mm;;Werkzeugloch Kantenschiene (nicht bestücken)
+1;TP1;+12V;TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm;;Testpunkt (Lötauge)
+1;TP2;+5V;TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm;;Testpunkt (Lötauge)
+1;TP3;+3V3;TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm;;Testpunkt (Lötauge)
+1;TP4;GND;TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm;;Testpunkt (Lötauge)
+1;U1A;XIAO D0-D6;Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical;C2897370;"Buchsenleiste 1x7 RM 2,54 (XIAO D0-D6): D0 Meldung vom AVR, D2 UPDI-TX, D3 UPDI-RX, D6 TX zum AVR; D1, D4, D5 an J17"
+1;U1B;XIAO 5V-D7;Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical;C2897370;Buchsenleiste 1x7 RM 2,54 (XIAO 5V, GND, 3V3, D10, D9, D8, D7): D7 RX vom AVR, D8-D10 an J17
+1;U3;TCA9548A;Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm;C130026;TI TCA9548APWR (I2C 0x70)
+6;U30, U31, U32, U33, U34, U80;SRV05-4;Package_TO_SOT_SMD:SOT-23-6;C85364;ProTek SRV05-4-P-T7 (ESD-Schutz 4 Leitungen, 3,5 pF, SOT-23-6), Preferred Extended ohne Rüstgebühr
+1;U4;LM321;Package_TO_SOT_SMD:SOT-23-5;C9405;LM321 (Single-OPV, 3-32 V, SOT-23-5)
+1;U6;AP2112K-3.3;Package_TO_SOT_SMD:SOT-23-5;C51118;Diodes AP2112K-3.3 (LDO 600 mA)
+1;U7;AVR128DA48;Package_QFP:TQFP-48_7x7mm_P0.5mm;C1012825;Microchip AVR128DA48-I/PT (TQFP-48), 3,3 V, interner Takt
+1;U8;ULN2003A;Package_SO:SOIC-16_3.9x9.9mm_P1.27mm;C7512;TI ULN2003ADR (SOIC-16), Basic-Teil
+1;U9;DS3231MZ;Package_SO:SOIC-8_3.9x4.9mm_P1.27mm;C107410;Analog Devices DS3231MZ+TRL (RTC I2C 0x68, SO-8, ±5 ppm, VBAT), LCSC C107410
+1;F1 (Abdeckkappe);0853.0576;;C17551896;Kappe mit Sicherungsklemme für den Sicherungshalter F1 (OGN), von Hand aufstecken
+1;F1 (Sicherung);0215004.MXP;;;Feinsicherung 5x20 T 4 A 250 V, Keramik, Reichelt LITT 0215004.MXP

@@ -1,0 +1,31 @@
+P300 V4 hardware (mainboard with sensor node panel)
+
+Copyright 2026 Frank Holtz
+
+This source describes Open Hardware and is licensed under the CERN-OHL-S v2
+(SPDX-License-Identifier: CERN-OHL-S-2.0). See the file LICENSE in this directory.
+
+You may redistribute and modify this source and make products using it under
+the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt).
+
+This source is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING
+OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE.
+Please see the CERN-OHL-S v2 for applicable conditions.
+
+Source Location: https://github.com/d00616/P300
+
+As per CERN-OHL-S v2 section 4, should you produce hardware based on this
+source, you must where practicable maintain the Source Location visible on the
+external case or the printed circuit board of the product (the boards carry it
+as QR code between the relays and the fuse), or other products you make
+using this source.
+
+The board carries 230 V mains voltage. Building and installing it is at your
+own risk; have the isolation checked by a qualified electrician.
+
+Third-party parts of the design: KiCad library symbols, footprints and 3D
+models are licensed CC-BY-SA 4.0 with the KiCad library exception (designs
+using them may be licensed freely). The Open Source Hardware logo is used
+according to the OSHWA logo guidelines (not the OSHWA certification mark).
+The tool hw/generate.py that creates the board files is software and licensed
+under GPL-3.0 (see ../LICENSE).

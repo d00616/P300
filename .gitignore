@@ -1,0 +1,32 @@
+# build output
+firmware/avr/build/
+firmware/lib/build/
+firmware/esp/test/build/
+firmware/esp/build/
+firmware/esp/build-*/
+firmware/esp/managed_components/
+firmware/esp/sdkconfig
+firmware/esp/sdkconfig.old
+firmware/esp/sdkconfig.mode
+firmware/addrsearch/build/
+firmware/addrsearch/managed_components/
+firmware/addrsearch/sdkconfig
+firmware/addrsearch/sdkconfig.old
+firmware/updater/build/
+firmware/updater/managed_components/
+firmware/updater/sdkconfig
+firmware/updater/sdkconfig.old
+# release signing key (only as GitHub secret)
+release-key*.pem
+*.private.pem
+# hardware: KiCad working files, development history and protected manufacturer 3D models stay out of the repo
+hardware/iterationen/
+hardware/_animation/
+hardware/3dmodels/vendor/
+hardware/3dmodels/placeholder/
+hardware/**/*-backups/
+hardware/**/*.kicad_prl
+hardware/**/fp-info-cache
+hardware/**/_autosave-*
+hardware/**/*.lck
+__pycache__/

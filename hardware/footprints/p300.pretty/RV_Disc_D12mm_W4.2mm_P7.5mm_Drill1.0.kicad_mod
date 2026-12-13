@@ -1,0 +1,216 @@
+(footprint "RV_Disc_D12mm_W4.2mm_P7.5mm_Drill1.0"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Varistor, diameter 12mm, width 4.2mm, pitch 7.5mm; drill 1.0 mm/pad 2.0 mm for 0.8+-0.05 mm leads (TDK SIOV B72210S0271K101: d 0.8, e 7.5, th max 5.0)")
+	(tags "varistor SIOV")
+	(property "Reference" "REF**"
+		(at 3.75 3.91667 0)
+		(layer "F.SilkS")
+		(uuid "2ab263e5-05ee-4b30-843c-510dada1ddba")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "RV_Disc_D12mm_W4.2mm_P7.5mm_Drill1.0"
+		(at 3.75 -2.28333 0)
+		(layer "F.Fab")
+		(uuid "a104c6a8-7e46-47a3-a2b3-925676f2fbce")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "da2503e9-20f7-4f59-a066-12a78b37b582")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "150dc4e2-31e7-48be-9808-1a0b878e23a2")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start -2.25 -1.28333)
+		(end -2.25 2.91667)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c4baf764-97a6-4d05-8fe7-a5d4dfc913df")
+	)
+	(fp_line
+		(start -2.25 -1.28333)
+		(end 9.75 -1.28333)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4a2f7130-ab5b-4d0a-8b7b-e6a6d3a7c91c")
+	)
+	(fp_line
+		(start -2.25 2.91667)
+		(end 9.75 2.91667)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "fc5084e2-6f6c-41cb-972f-d117e1c18590")
+	)
+	(fp_line
+		(start 9.75 -1.28333)
+		(end 9.75 2.91667)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "38264792-a676-4a3a-9b1b-b01f8ebda626")
+	)
+	(fp_line
+		(start -2.5 -1.53)
+		(end -2.5 3.17)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "6c7ea909-666e-4003-9028-677e0bdf4715")
+	)
+	(fp_line
+		(start -2.5 -1.53)
+		(end 10 -1.53)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "3d0bb4c9-1f68-4ef2-883f-408af592538d")
+	)
+	(fp_line
+		(start -2.5 3.17)
+		(end 10 3.17)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7effd64b-f984-4495-93a1-54c4fc43f575")
+	)
+	(fp_line
+		(start 10 -1.53)
+		(end 10 3.17)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "178efd85-0a8c-4f3d-a234-3db061d8f226")
+	)
+	(fp_line
+		(start -2.25 -1.28333)
+		(end -2.25 2.91667)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "f8e2eca5-9378-4090-aa61-d1b355e5c625")
+	)
+	(fp_line
+		(start -2.25 -1.28333)
+		(end 9.75 -1.28333)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "71dc4a9c-0bcf-4af5-b639-5dfa48ca2f38")
+	)
+	(fp_line
+		(start -2.25 2.91667)
+		(end 9.75 2.91667)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "f051f568-94d9-4f00-b7f7-55d9c261de2d")
+	)
+	(fp_line
+		(start 9.75 -1.28333)
+		(end 9.75 2.91667)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7397ac40-1505-421b-8c23-ef0d238b4f76")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 3.75 0.817 0)
+		(layer "F.Fab")
+		(uuid "2349a70c-607b-4870-9804-59d176ca79ba")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ce8025c3-cdcb-45e7-bb60-d99861a42927")
+	)
+	(pad "2" thru_hole circle
+		(at 7.5 1.63333)
+		(size 2 2)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "651bdcc8-dd0c-4312-a4c2-2d81b92edfc5")
+	)
+	(embedded_fonts no)
+	(model "${KICAD9_3DMODEL_DIR}/Varistor.3dshapes/RV_Disc_D12mm_W4.2mm_P7.5mm.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
