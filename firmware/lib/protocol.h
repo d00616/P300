@@ -372,6 +372,11 @@ enum config_id {
     CFG_J8_RH_FULL = 81,        /* % at 10 V on pin 4 (sensor mode), 0 V = 0 % */
     CFG_HEATER_T2_TARGET = 82,  /* 0.1 degC: pre-heater steps up below, down above (original 16 degC, XDATA 0x0171) */
     CFG_KINDLE_MIN = 83,        /* minutes of the kindling aid (CMD_KINDLE) */
+    /* smoke protection in demand mode (user 19.12.2026): outdoor VOC index (SGP41 at T1) at or above CFG_SMOKE_VOC
+     * for 10 min (passing cars stay below 6 min) -> the flow goes to the profile minimum; humidity, VOC and NOx no
+     * longer raise it, CO2 only above its target + CFG_SMOKE_CO2. Released after 20 min below 3/5 of the threshold. */
+    CFG_SMOKE_VOC = 84,         /* VOC index, 0 = off */
+    CFG_SMOKE_CO2 = 85,         /* ppm added to the CO2 target meanwhile */
     CFG_COUNT
 };
 enum { J8_MODE_OFF = 0, J8_MODE_CONTACT = 1, J8_MODE_SENSOR = 2 };
@@ -612,6 +617,7 @@ typedef struct PROTO_PACKED {
 #define DEMAND_F_RH_NONE 0x08    /* dew points about equal: air exchange does not change the humidity, left out */
 #define DEMAND_F_PA_LIMIT 0x20   /* the flow is held below CFG_DEMAND_PA_MAX */
 #define DEMAND_F_OUT_BAD 0x10    /* VOC / NOx index outdoors (SGP41 at T1) raised: VOC / NOx do not raise the flow */
+#define DEMAND_F_SMOKE 0x40      /* smoke protection (CFG_SMOKE_VOC): flow at the profile minimum, CO2 tolerates more */
 typedef struct PROTO_PACKED {
     uint8_t flags;              /* DEMAND_F_* */
     uint8_t level;              /* profile 1-3, 0 none */

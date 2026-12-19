@@ -130,6 +130,8 @@ static const cfg_meta META[CFG_COUNT] = {
     [CFG_J8_AQ_FULL] = {2000, 500, 10000},
     [CFG_HEATER_T2_TARGET] = {160, 50, 300},
     [CFG_KINDLE_MIN] = {15, 5, 60},
+    [CFG_SMOKE_VOC] = {250, 0, 500},     /* own addition 19.12.2026 (user): 0 = off */
+    [CFG_SMOKE_CO2] = {300, 0, 1000},
     [CFG_J8_RH_FULL] = {100, 50, 100},
 };
 #define MAGIC_CAL 0x5032u

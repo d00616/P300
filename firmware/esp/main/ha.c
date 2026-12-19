@@ -280,7 +280,7 @@ size_t ha_state_json(const device_status *s, const ha_extra *x, char *buf, size_
                      "\"co2_offset\":%s,\"co2_baseline\":%s,\"co2_days\":%u,"
                      "\"co2_source\":%s,\"co2_frc\":%u,\"auto_flow\":%u,\"co2_baseline_on\":%s,"
                      "\"demand_mode\":%s,\"demand_on\":%s,\"demand_level\":%s,\"demand_flow\":%s,\"demand_flow_min\":%u,"
-                     "\"demand_flow_max\":%u,\"demand_co2\":%s,\"demand_rh\":%s,\"demand_dry\":%s,\"demand_hold\":%s,\"demand_rh_effect\":\"%s\",\"demand_voc\":%s,\"demand_nox\":%s,\"demand_out_bad\":%s,\"demand_pa_limit\":%s,"
+                     "\"demand_flow_max\":%u,\"demand_co2\":%s,\"demand_rh\":%s,\"demand_dry\":%s,\"demand_hold\":%s,\"demand_rh_effect\":\"%s\",\"demand_voc\":%s,\"demand_nox\":%s,\"demand_out_bad\":%s,\"demand_pa_limit\":%s,\"demand_smoke\":%s,"
                      "\"co2_target\":%s,\"co2_target_set\":%s,\"ha_control\":%s,\"ha_flow\":%s,\"bypass_goal\":\"%s\","
                      "\"bypass_dew\":%s,\"ctrl_active\":%u,\"ctrl_disabled\":%u,\"hr_supply\":%s,\"hr_extract\":%s,\"error_code\":%u,\"calibration\":\"%s\","
                      "\"cal_step\":%u,\"cal_point\":%u,\"kindling\":%s}",
@@ -293,7 +293,7 @@ size_t ha_state_json(const device_status *s, const ha_extra *x, char *buf, size_
                      B(s->demand_mode), B(s->demand_on), dm[3], dm[4], s->demand_on ? d->flow_min : 0,
                      s->demand_on ? d->flow_max : 0, dm[0], dm[1], dm[2], B(s->demand_on && (d->flags & DEMAND_F_CO2_HOLD)),
                      d->flags & DEMAND_F_RH_WET ? "wets" : d->flags & DEMAND_F_RH_NONE ? "none" : "dries", dm[6], dm[7],
-                     B(s->demand_on && (d->flags & DEMAND_F_OUT_BAD)), B(d->flags & DEMAND_F_PA_LIMIT),
+                     B(s->demand_on && (d->flags & DEMAND_F_OUT_BAD)), B(d->flags & DEMAND_F_PA_LIMIT), B(s->demand_on && (d->flags & DEMAND_F_SMOKE)),
                      co2[4], B(s->ext_co2 != 0xFFFF), B(s->ext_flow != 0xFFFF), dm[5], s->bypass_goal ? "warm" : "cool",
                      B(s->bypass_dew), s->ctrl_active, s->ctrl_disabled, hr[0], hr[1], s->error_code, ha_cal_text(s, ct, sizeof ct), s->cal_step, s->cal_point, B(s->kindle));
     return n > 0 && (size_t)n < max ? (size_t)n : 0;

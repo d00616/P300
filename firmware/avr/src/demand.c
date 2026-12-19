@@ -24,6 +24,11 @@
 #define OUT_VOC_HIGH 200 /* outdoor index above it: outdoor event (smoke, traffic), more air would bring it in */
 #define OUT_NOX_HIGH 50
 #define CO2_SETTLE_MS 180000ul /* after the fans start: the duct holds still air, the reading means nothing */
+/* smoke protection (CFG_SMOKE_VOC, user 19.12.2026). Outdoor VOC index of one week (13.-19.12.2026): passing cars
+ * gave peaks of 260-450 that were above 200 for 1-6 min, fires in the neighbourhood stayed above 250 for 15 min to
+ * 2 h. A minimum time above the threshold (not a mean: one car would lift a 10 min mean by 100) separates them. */
+#define SMOKE_ON_MS 600000ul   /* 10 min continuously at or above the threshold */
+#define SMOKE_OFF_MS 1200000ul /* 20 min continuously below 3/5 of it */
 
 typedef struct {
     int32_t i;  /* integral part 0..U_MAX */
@@ -32,6 +37,8 @@ typedef struct {
 
 static pi_t pi_co2, pi_rh, pi_dry, pi_voc, pi_nox;
 static bool out_bad;
+static bool smoke;                       /* smoke protection active */
+static uint32_t smoke_t, smoke_seen_ms;  /* since when the condition for a change holds; last check */
 static bool pa_lim; /* control.c holds the flow below the pressure limit */
 void demand_pa_limited(bool on) { pa_lim = on; } /* VOC / NOx outdoors raised: no raise for VOC / NOx */
 static uint8_t cur_level;
@@ -198,10 +205,29 @@ uint16_t demand_flow(uint32_t now, uint8_t lv, const uint16_t lf[3], bool fans_r
         have_tick = true;
     }
 
+    /* smoke protection: the outdoor VOC index must stay at or above the threshold for SMOKE_ON_MS, then below 3/5 of
+     * it for SMOKE_OFF_MS. Without the sensor or switched off it ends; after a pause of the demand control (fixed mode,
+     * 1F, off) the state stays and its timer starts anew. At low flow the sensor at T1 sees the smoke a little weaker (19.12.2026: 1F, the index
+     * fell less than with the fire going out), so the release may come early; then it starts again after 10 min. */
+    uint16_t ov, on, sthr = (uint16_t)cfg(CFG_SMOKE_VOC);
+    bool have_out = sthr && sgp41_at_place(SMAP_LOC_OUTDOOR, &ov, &on);
+    if (!have_out || (uint32_t)(now - smoke_seen_ms) > 10000ul) {
+        smoke = smoke && have_out;
+        smoke_t = now;
+    } else if (smoke ? ov >= sthr * 3u / 5u : ov < sthr)
+        smoke_t = now; /* no reason for a change */
+    else if ((uint32_t)(now - smoke_t) >= (smoke ? SMOKE_OFF_MS : SMOKE_ON_MS)) {
+        smoke = !smoke;
+        smoke_t = now;
+    }
+    smoke_seen_ms = now;
+
     uint16_t target = co2_rt != 0xFFFF ? co2_rt : (uint16_t)cfg(CFG_PROF(lv, PROF_CO2));
     bool outdoor = target == CO2_TARGET_OUTDOOR;
     if (outdoor)
         target = (uint16_t)cfg(CFG_CO2_OUTDOOR);
+    if (target && smoke)
+        target += (uint16_t)cfg(CFG_SMOKE_CO2); /* CO2 keeps its priority, but tolerates more */
     uint16_t ppm = control_j8_co2_ppm(); /* J8 pin 2 as CO2 sensor (0-10 V) replaces the SCD41 */
     if (!ppm)
         ppm = co2_ppm(now);
@@ -256,7 +282,7 @@ uint16_t demand_flow(uint32_t now, uint8_t lv, const uint16_t lf[3], bool fans_r
 
     /* VOC / NOx index of the extract air (SGP41 at T3); an SGP41 outdoors (T1) with a raised index blocks them:
      * the outdoor air is not cleaner then */
-    uint16_t voc = 0, nox = 0, ov, on;
+    uint16_t voc = 0, nox = 0;
     bool g_ok = sgp41_at_place(SMAP_LOC_EXTRACT, &voc, &nox);
     if (sgp41_at_place(SMAP_LOC_OUTDOOR, &ov, &on))
         out_bad = ov > OUT_VOC_HIGH || on > OUT_NOX_HIGH || (out_bad && (ov > OUT_VOC_HIGH - 30 || on > OUT_NOX_HIGH - 10));
@@ -280,8 +306,8 @@ uint16_t demand_flow(uint32_t now, uint8_t lv, const uint16_t lf[3], bool fans_r
 
     uint16_t flow;
     bool any = pi_co2.u >= 0 || pi_rh.u >= 0 || pi_dry.u >= 0 || pi_voc.u >= 0 || pi_nox.u >= 0;
-    if (!any) {
-        uint16_t f = lf[lv - 1];
+    if (!any || (smoke && pi_co2.u < 0)) {
+        uint16_t f = smoke ? fmin : lf[lv - 1];
         flow = f < fmin ? fmin : f > fmax ? fmax : f;
     } else {
         int32_t other = pi_rh.u > 0 ? pi_rh.u : 0;
@@ -289,6 +315,8 @@ uint16_t demand_flow(uint32_t now, uint8_t lv, const uint16_t lf[3], bool fans_r
             other = pi_voc.u;
         if (pi_nox.u > other)
             other = pi_nox.u;
+        if (smoke)
+            other = 0; /* humidity, VOC and NOx would only bring the smoke in */
         if (pi_dry.u >= 0 && other > U_MAX - pi_dry.u)
             other = U_MAX - pi_dry.u; /* the humidity on the wrong side holds the flow down */
         int32_t u = pi_co2.u > other ? pi_co2.u : other;
@@ -296,7 +324,7 @@ uint16_t demand_flow(uint32_t now, uint8_t lv, const uint16_t lf[3], bool fans_r
     }
 
     rep.flags = (uint8_t)(DEMAND_F_ACTIVE | (co2_hold && pi_co2.u >= 0 ? DEMAND_F_CO2_HOLD : 0) | (rh_ex == RH_EX_WETS ? DEMAND_F_RH_WET : rh_ex == RH_EX_NONE ? DEMAND_F_RH_NONE : 0) |
-                          (out_bad ? DEMAND_F_OUT_BAD : 0) | (pa_lim ? DEMAND_F_PA_LIMIT : 0));
+                          (out_bad ? DEMAND_F_OUT_BAD : 0) | (pa_lim ? DEMAND_F_PA_LIMIT : 0) | (smoke ? DEMAND_F_SMOKE : 0));
     rep.level = lv;
     rep.flow_min = fmin;
     rep.flow_max = fmax;

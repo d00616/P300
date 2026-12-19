@@ -1074,6 +1074,7 @@ static const struct {
     {"bypass_dew_margin", CFG_BYPASS_DEW_MARGIN, 10, 0},
     {"demand_pa_max", CFG_DEMAND_PA_MAX, 10, 0},
     {"demand_curve", CFG_DEMAND_CURVE, 1, 0},
+    {"smoke_voc", CFG_SMOKE_VOC, 1, 0},      {"smoke_co2", CFG_SMOKE_CO2, 1, 0}, /* smoke protection (19.12.2026) */
     {"startup_delay_s", CFG_STARTUP_DELAY_S, 1, 0}, /* fans off after power-up, 2-600 s */
     {"sensor_map", CFG_SENSOR_MAP, 1, 0},    {"remote_view", CFG_REMOTE_VIEW, 1, 0}, /* sensor page (10.12.2026) */
     {"j8_aq_mode", CFG_J8_AQ_MODE, 1, 0},    {"j8_rh_mode", CFG_J8_RH_MODE, 1, 0},   /* J8 pin 2 / 4 (12.12.2026) */

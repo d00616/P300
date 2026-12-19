@@ -127,12 +127,17 @@ svg text{font:12px system-ui,sans-serif;fill:currentColor}
         <div><label>Regelkurve</label><select id="c_demand_curve"><option value="0">Tolerant: erst deutlich über dem Zielwert, sanft</option>
           <option value="1">Leise: langsam, pendelt sich beim kleinsten ausreichenden Volumenstrom ein</option><option value="2">Ausgewogen</option>
           <option value="3">Schnell: erreicht den Zielwert zügig</option><option value="4">Streng: zielt unter den Zielwert, am schnellsten</option></select></div>
-        <div><label>Druckgrenze (Pa, beide Seiten; 0 = aus)</label><input id="c_demand_pa_max" type="number" step="1" min="0" max="150"></div></div>
+        <div><label>Druckgrenze (Pa, beide Seiten; 0 = aus)</label><input id="c_demand_pa_max" type="number" step="1" min="0" max="150"></div>
+        <div><label>Rauchschutz: VOC-Index außen (0 = aus)</label><input id="c_smoke_voc" type="number" step="10" min="0" max="500"></div>
+        <div><label>Rauchschutz: CO₂-Zielwert erhöhen um (ppm)</label><input id="c_smoke_co2" type="number" step="50" min="0" max="1000"></div></div>
       <p class="l">Volumenströme in m³/h (Abluft). Angezeigt sind die verwendeten Werte; 0 stellt den Standard wieder her (Nacht: Stufe 1 bis 2, Normal: Stufe 1
       bis 3, Stoßlüften: Stufe 2 bis 3). Über Stufe 3 bis 400 m³/h; die Ventilatoren enden bei der höchsten Drehzahl (Einstellung fan_max_rpm).
       Die Regelkurve legt fest, wie energisch die Zielwerte verfolgt werden: Tolerant reagiert erst 100 ppm CO₂ (5 % Feuchte, 30 VOC-Punkte) über einem
       Zielwert, Leise steigt langsam und lässt den Volumenstrom auf das Kleinste sinken, das ausreicht, Schnell und Streng reagieren doppelt und dreifach so stark
       (Streng zielt 50 ppm unter den CO₂-Zielwert). Unter einem Zielwert sinkt der Volumenstrom doppelt so schnell, wie er stieg.
+      Rauchschutz (nur mit SGP41 an der Außenluft): Liegt der VOC-Index außen 10 Minuten am Stück über der Schwelle (Kaminrauch, Feuer in der Nachbarschaft;
+      vorbeifahrende Autos sind kürzer), fährt die Anlage auf das Minimum des Profils. Feuchte, VOC und NOx erhöhen dann nicht mehr, CO₂ erst über dem um
+      den eingestellten Wert erhöhten Zielwert. Ende, wenn der Index 20 Minuten unter 3/5 der Schwelle liegt.
       Die Druckgrenze hält Bedarfsregelung und den Home-Assistant-Volumenstrom unter diesem Druckabfall über dem Wärmetauscher (50 Pa =
       oberer Kalibrierpunkt; darüber wird der Volumenstrom nur extrapoliert). Zielwerte 0 = aus; je näher ein Wert am Zielwert liegt, desto langsamer die Ventilatoren. CO₂ des Regelsensors, 1 = in Richtung Außenniveau
       (Einstellung co2_outdoor; dann ohne Integralanteil: voller Volumenstrom 250 ppm darüber). Feuchte, VOC und NOx der Abluft (Platz T3).</p>
@@ -564,9 +569,9 @@ let CU=null;
 async function ctlLoad(){try{const w=await (await api("/api/wizard")).json();CU=w.unit||null;if(!CU||CU.demand===undefined){$("c_prof").innerHTML="<tr><td class='l'>Nur mit dem V4-Mainboard (AVR-Betrieb).</td></tr>";return}
   $("c_prof").innerHTML="<tr><td></td><td><b>1 Nacht</b></td><td><b>2 Normal</b></td><td><b>3 Stoßlüften</b></td></tr>"+PROF.map(([k,n])=>`<tr><td>${n}</td>`+
    [1,2,3].map(l=>`<td><input id="c_p${l}_${k}" type="number" min="0" value="${CU["p"+l+"_"+k]??0}"></td>`).join("")+"</tr>").join("");
-  ["bypass_goal","bypass_tmax","bypass_tmin","bypass_dew_margin","hx_type","demand_pa_max","demand_curve"].forEach(k=>{if(CU[k]!==undefined)$("c_"+k).value=CU[k]});$("c_bypass_dew").checked=!!CU.bypass_dew;ctlLive()}catch(e){msg(e.message)}}
+  ["bypass_goal","bypass_tmax","bypass_tmin","bypass_dew_margin","hx_type","demand_pa_max","demand_curve","smoke_voc","smoke_co2"].forEach(k=>{if(CU[k]!==undefined)$("c_"+k).value=CU[k]});$("c_bypass_dew").checked=!!CU.bypass_dew;ctlLive()}catch(e){msg(e.message)}}
 async function ctlSave(){if(!CU)return;const u={};[1,2,3].forEach(l=>PROF.forEach(([k])=>{const e=$(`c_p${l}_${k}`);if(e&&e.value!=="")u[`p${l}_${k}`]=+e.value}));
-  ["bypass_goal","bypass_tmax","bypass_tmin","bypass_dew_margin","hx_type","demand_pa_max","demand_curve"].forEach(k=>{if($("c_"+k).value!=="")u[k]=+$("c_"+k).value});u.bypass_dew=$("c_bypass_dew").checked?1:0;
+  ["bypass_goal","bypass_tmax","bypass_tmin","bypass_dew_margin","hx_type","demand_pa_max","demand_curve","smoke_voc","smoke_co2"].forEach(k=>{if($("c_"+k).value!=="")u[k]=+$("c_"+k).value});u.bypass_dew=$("c_bypass_dew").checked?1:0;
   try{await api("/api/wizard",json({unit:u}));msg("Gespeichert",true);ctlLoad()}catch(e){msg(e.message)}}
 async function ctlMode(m){try{await api("/api/wizard",json({unit:{demand:m}}));msg(m?"Bedarfsregelung ein":"Feste Volumenströme",true);setTimeout(poll,800)}catch(e){msg(e.message)}}
 function ctlLive(){const s=S;if(!s||!$("c_live"))return;$("c_fixed").classList.toggle("on",s.demand_mode===false);$("c_demand").classList.toggle("on",!!s.demand_mode);
@@ -574,7 +579,7 @@ function ctlLive(){const s=S;if(!s||!$("c_live"))return;$("c_fixed").classList.t
   $("c_live").innerHTML=s.ha_control?`<b>Home Assistant gibt den Volumenstrom vor:</b> ${s.ha_flow} m³/h (Schutzfunktionen bleiben).`:
    !s.demand_mode?"Feste Volumenströme der Stufen.":!s.demand_on?"Bedarfsregelung ein; gerade läuft kein Profil (Aus, 1F, Kalibrierung).":
    `Profil <b>${s.demand_level} ${L[s.demand_level]||""}</b>: Volumenstrom <b>${s.demand_flow} m³/h</b> (${s.demand_flow_min}-${s.demand_flow_max}). Bedarf: CO₂ ${p(s.demand_co2)}`+
-   (s.demand_hold?" (gehalten: Ventilatoren gerade angelaufen)":"")+`, Feuchte ${p(s.demand_rh)}`+({wets:" (Außenluft feuchter: zu trocken erhöht den Volumenstrom, zu feucht bremst ihn)",none:" (außen vor: Luftaustausch ändert sie nicht)"}[s.demand_rh_effect]||"")+`, VOC ${p(s.demand_voc)}, NOx ${p(s.demand_nox)}`+(s.demand_out_bad?" (Außenluft belastet: VOC/NOx erhöhen nicht)":"")+(s.demand_pa_limit?". <b>Von der Druckgrenze gebremst.</b>":"")+(s.demand_dry!=null?`, gebremst auf ${s.demand_dry} %`:"")+
+   (s.demand_hold?" (gehalten: Ventilatoren gerade angelaufen)":"")+`, Feuchte ${p(s.demand_rh)}`+({wets:" (Außenluft feuchter: zu trocken erhöht den Volumenstrom, zu feucht bremst ihn)",none:" (außen vor: Luftaustausch ändert sie nicht)"}[s.demand_rh_effect]||"")+`, VOC ${p(s.demand_voc)}, NOx ${p(s.demand_nox)}`+(s.demand_out_bad?" (Außenluft belastet: VOC/NOx erhöhen nicht)":"")+(s.demand_pa_limit?". <b>Von der Druckgrenze gebremst.</b>":"")+(s.demand_smoke?". <b>Rauchschutz: Außenluft belastet, Volumenstrom auf dem Minimum.</b>":"")+(s.demand_dry!=null?`, gebremst auf ${s.demand_dry} %`:"")+
    `. CO₂-Zielwert ${s.co2_target==1?"Außenniveau":s.co2_target||"aus"}${s.co2_target_set?" (von außen gesetzt)":""}.`;
   $("c_bp_live").textContent=(s.bypass_open?"offen":"zu")+", Ziel "+({cool:"Kühlen",warm:"Wärmen"}[s.bypass_goal]||s.bypass_goal)+(s.bypass_dew?", Taupunktprüfung ein":"")}
 /* sensor page: AVR settings sensor_map (per port 3 bits place, bit 16+i SHT45 for Ti) and remote_view (5 bits per field) */
