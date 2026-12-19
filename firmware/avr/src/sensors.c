@@ -199,6 +199,7 @@ typedef struct {
     uint8_t sgp_cond; /* conditioning seconds left */
     uint32_t sgp_due, sgp_next;
     uint16_t voc_index, nox_index; /* 0 = not yet */
+    uint32_t gi_start;             /* time of GasIndexAlgorithm_init */
     uint32_t gi_ms;                /* time of the last index */
     /* SPS30 */
     uint32_t sps_next;
@@ -208,6 +209,45 @@ typedef struct {
 static node_state nodes[NODE_PORTS];
 static GasIndexAlgorithmParams gi[NODE_PORTS][2]; /* VOC, NOx per port (~170 bytes each) */
 static uint32_t rescan_ms;
+/* VOC baselines (msg_gas_state): states from the XIAO wait for an SGP41 that starts within GAS_RESTORE_MS */
+#define GAS_RESTORE_MS 300000ul     /* an SGP41 started less than 5 min ago takes a state */
+#define GAS_STATE_MIN_MS 10800000ul /* Sensirion: states only after 3 h of operation */
+static msg_gas_state gas_pending;
+static uint32_t gas_pending_ms, gas_report_ms;
+
+static void gas_apply(uint8_t port, uint32_t now)
+{
+    if (!(gas_pending.valid & (1u << port)) || (uint32_t)(now - gas_pending_ms) > GAS_RESTORE_MS)
+        return;
+    GasIndexAlgorithm_set_states(&gi[port][0], gas_pending.mean[port], gas_pending.std[port]);
+    gas_pending.valid &= (uint8_t)~(1u << port);
+}
+
+uint8_t sgp41_restore(const msg_gas_state *s, uint32_t now)
+{
+    gas_pending = *s;
+    gas_pending_ms = now;
+    for (uint8_t p = 0; p < NODE_PORTS; p++) /* already running: only if it started a moment ago */
+        if ((nodes[p].kinds & KIND_BIT(NODE_SGP41)) && (uint32_t)(now - nodes[p].gi_start) < GAS_RESTORE_MS)
+            gas_apply(p, now);
+    return RES_OK;
+}
+
+static void gas_report(uint32_t now)
+{
+    if ((uint32_t)(now - gas_report_ms) < 60000ul)
+        return;
+    gas_report_ms = now;
+    msg_gas_state m;
+    memset(&m, 0, sizeof m);
+    for (uint8_t p = 0; p < NODE_PORTS; p++)
+        if ((nodes[p].kinds & KIND_BIT(NODE_SGP41)) && (uint32_t)(now - nodes[p].gi_start) >= GAS_STATE_MIN_MS) {
+            GasIndexAlgorithm_get_states(&gi[p][0], &m.mean[p], &m.std[p]);
+            m.valid |= (uint8_t)(1u << p);
+        }
+    if (m.valid)
+        proto_send(MSG_GAS_STATE, &m, sizeof m);
+}
 
 static bool probe(uint8_t addr) { return twi_xfer(TWI_BUS1, addr, 0, 0, 0, 0) == TWI_OK; }
 
@@ -256,6 +296,8 @@ static uint8_t scan_port(uint8_t port, uint32_t now)
         GasIndexAlgorithm_init(&gi[port][1], GasIndexAlgorithm_ALGORITHM_TYPE_NOX);
         n->voc_index = n->nox_index = 0;
         n->sgp_next = now;
+        n->gi_start = now;
+        gas_apply(port, now);
     }
     if (added & KIND_BIT(NODE_SPS30)) {
         sps30_start();
@@ -806,6 +848,7 @@ void sensors_task(uint32_t now)
     sdp_task(0, now);
     sdp_task(1, now);
     nodes_task(now);
+    gas_report(now);
     rtc_task(now);
 }
 

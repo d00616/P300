@@ -106,6 +106,7 @@ enum proto_cmd {
     CMD_KINDLE = 0x49,            /* only with P300_KINDLE (below), else RES_UNKNOWN_CMD; */            /* cmd_ctrl_disable layout, byte 1 = start the kindling aid for CFG_KINDLE_MIN, 0 = stop:
                                    * extract fan off, supply at least level 2 (overpressure while lighting a fireplace;
                                    * own addition, user 13.12.2026) */
+    CMD_GAS_STATE = 0x4A,         /* msg_gas_state: learned VOC baselines back after a restart of the AVR (below) */
     CMD_REQUEST_FLOW = 0x46,      /* cmd_request_flow: minimum exhaust flow from the XIAO (room sensors) */
     CMD_GATEWAY_TEST = 0x7D,      /* no payload -> MSG_ACK, then the XIAO link becomes Modbus RTU 4800 8N1, slave 1,
                                    * with the register model of the original mainboard (as on J9), so the gateway mode
@@ -140,6 +141,7 @@ enum proto_msg {
     MSG_CO2_EVENT = 0x94,         /* msg_co2_event: calibration events (FRC, sensor changed, reset) */
     MSG_DEMAND = 0x95,            /* msg_demand: every report period while the demand mode is on */
     MSG_CONFIG_META = 0x96,       /* msg_config_meta */
+    MSG_GAS_STATE = 0x97,         /* msg_gas_state: learned VOC baselines of the SGP41, once a minute */
 };
 
 /* ACK result codes */
@@ -618,6 +620,18 @@ typedef struct PROTO_PACKED {
 #define DEMAND_F_PA_LIMIT 0x20   /* the flow is held below CFG_DEMAND_PA_MAX */
 #define DEMAND_F_OUT_BAD 0x10    /* VOC / NOx index outdoors (SGP41 at T1) raised: VOC / NOx do not raise the flow */
 #define DEMAND_F_SMOKE 0x40      /* smoke protection (CFG_SMOKE_VOC): flow at the profile minimum, CO2 tolerates more */
+/* VOC baselines (user 19.12.2026): after a restart (firmware update, watchdog) every SGP41 would learn its baseline
+ * anew, the VOC index means little for about an hour. The AVR reports the states of the Sensirion algorithm
+ * (GasIndexAlgorithm_get_states: mean and std of the raw signal) once a minute, the XIAO keeps the last report in RAM
+ * that survives its own restart and gives it back with CMD_GAS_STATE after the AVR restarted. Sensirion: states only
+ * after 3 h of operation, and only to resume after an interruption of up to 10 min; NOx has none (learns anew).
+ * The AVR takes a state only for an SGP41 that started less than 5 min ago. Floats little endian (IEEE 754). */
+typedef struct PROTO_PACKED {
+    uint8_t valid;              /* bit per port: state present (SGP41 running for at least 3 h) */
+    float mean[NODE_PORTS];     /* state0 */
+    float std[NODE_PORTS];      /* state1 */
+} msg_gas_state;
+
 typedef struct PROTO_PACKED {
     uint8_t flags;              /* DEMAND_F_* */
     uint8_t level;              /* profile 1-3, 0 none */

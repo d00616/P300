@@ -28,7 +28,9 @@
 #include "co2log.h"
 #include "device_ops.h"
 #include "driver/uart.h"
+#include "esp_attr.h"
 #include "esp_log.h"
+#include "esp_rom_crc.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -96,6 +98,21 @@ static volatile bool smap_stale = true;
  * a start instead of sending it every 30 s; before, a restart of the XIAO left the AVR holding a Home Assistant flow
  * that no level ended any more, 170 m3/h for 8 h with the remote control on off) */
 static volatile bool resync = true;
+/* VOC baselines of the AVR (msg_gas_state, 19.12.2026): the last report in RAM that survives a restart of the XIAO
+ * (OTA, crash; not a power cut), given back after the AVR restarted if not older than GAS_MAX_AGE_S (Sensirion:
+ * resume only after an interruption of up to 10 min). The time keeps running over a software restart (RTC). */
+#define GAS_MAGIC 0x47415331u
+#define GAS_MAX_AGE_S 600
+typedef struct {
+    uint32_t magic;
+    int64_t t;           /* time() of the report */
+    msg_gas_state s;
+    uint32_t crc;
+} gas_keep_t;
+static RTC_NOINIT_ATTR gas_keep_t gas_keep;
+static volatile bool gas_sync; /* the AVR restarted: send the states once */
+static char gas_note[64] = "none";
+static uint32_t gas_crc(void) { return esp_rom_crc32_le(0, (const uint8_t *)&gas_keep, offsetof(gas_keep_t, crc)); }
 static int32_t manual_closed_mpa;
 static bool have_info, have_status, have_temps, have_fans, have_regs, have_presence, have_calmsg;
 static uint32_t info_ms; /* when MSG_INFO came (AVR uptime) */
@@ -252,7 +269,7 @@ static void handle(uint8_t type, const uint8_t *p, uint8_t len)
             uint32_t up = info.uptime_s;
             memcpy(&info, p, sizeof info);
             if (!was || info.uptime_s < up)
-                resync = true;
+                resync = gas_sync = true;
             info_ms = now_ms();
             have_info = true;
             if (!was && (info.state_flags & INFO_DEFAULTS)) {
@@ -316,6 +333,14 @@ static void handle(uint8_t type, const uint8_t *p, uint8_t len)
             node[p[0]][p[1] - 1].len = n;
             memcpy(node[p[0]][p[1] - 1].d, p + sizeof(msg_node_hdr), n);
             node[p[0]][p[1] - 1].ms = ms ? ms : 1;
+        }
+        break;
+    case MSG_GAS_STATE:
+        if (len >= sizeof(msg_gas_state)) {
+            memcpy(&gas_keep.s, p, sizeof gas_keep.s);
+            gas_keep.t = (int64_t)time(NULL);
+            gas_keep.magic = GAS_MAGIC;
+            gas_keep.crc = gas_crc();
         }
         break;
     case MSG_NODE_PRESENCE:
@@ -559,6 +584,20 @@ static void link_task(void *arg)
             }
             smap_ms = now;
         }
+        if (gas_sync && have_info) { /* once; an older AVR firmware without CMD_GAS_STATE refuses it */
+            gas_sync = false;
+            int64_t age = (int64_t)time(NULL) - gas_keep.t;
+            if (gas_keep.magic != GAS_MAGIC || gas_keep.crc != gas_crc() || !gas_keep.s.valid)
+                snprintf(gas_note, sizeof gas_note, "none kept");
+            else if (age < 0 || age > GAS_MAX_AGE_S)
+                snprintf(gas_note, sizeof gas_note, "too old (%lld s)", (long long)age);
+            else {
+                msg_gas_state g = gas_keep.s;
+                uint8_t r = request(CMD_GAS_STATE, &g, sizeof g, 0, NULL, 0, NULL);
+                snprintf(gas_note, sizeof gas_note, "sent 0x%02x, age %lld s, result %u", g.valid, (long long)age, r);
+            }
+            ESP_LOGI(TAG, "VOC baselines: %s", gas_note);
+        }
         if (resync && have_info) { /* see resync: also "none" (0xFFFF), so the AVR drops what the XIAO forgot */
             cmd_request_flow f = {ext_flow, 0};
             cmd_demand_co2 c2 = {ext_co2};
@@ -629,8 +668,8 @@ static size_t avr_avr_fw_json(char *buf, size_t max)
     if (hi)
         snprintf(r, sizeof r, "%u", run);
     int n = snprintf(buf, max,
-                     "\"avr_fw\":{\"version\":%s,\"embedded_crc\":%s,\"running_crc\":%s,\"match\":%s,\"state\":\"%s\"},\"backup_error\":\"%s\"",
-                     ver, e, r, embedded_ok && hi && run == embedded_crc ? "true" : "false", fw_state, backup_err);
+                     "\"avr_fw\":{\"version\":%s,\"embedded_crc\":%s,\"running_crc\":%s,\"match\":%s,\"state\":\"%s\"},\"backup_error\":\"%s\",\"voc_restore\":\"%s\"",
+                     ver, e, r, embedded_ok && hi && run == embedded_crc ? "true" : "false", fw_state, backup_err, gas_note);
     return n > 0 && (size_t)n < max ? (size_t)n : 0;
 }
 

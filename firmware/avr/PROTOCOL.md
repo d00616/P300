@@ -92,6 +92,7 @@ Invalid values are `0x8000` (int16), `0x80000000` (int32) or `0xFFFF` (uint16).
 | 0x44 | CO2_RESET | – | forget the CO₂ baseline history and the offset |
 | 0x45 | CTRL_DISABLE | mask u8 (`CTRL_F_*`, 0 = none) | switch automatic functions off at runtime, in addition to config 44 (e.g. the XIAO has room sensors and switches the bedroom estimate off). Cleared on link loss: then the AVR runs all functions of config 44 again |
 | 0x46 | REQUEST_FLOW | flow u16 (m³/h, 0 = clear), duration_min u16 (0 = until cleared) | minimum exhaust flow of the XIAO, e.g. from room sensors. Raises the flow of the level, at most to the flow of level 3 and below the pressure limit (config 76). Ends on link loss |
+| 0x4A | GAS_STATE | valid u8 (bit per port), mean f32 × 5, std f32 × 5 (as `MSG_GAS_STATE`) | learned VOC baselines back after a restart of the AVR: an SGP41 that started less than 5 min ago (or starts within 5 min) continues with them instead of learning for about an hour. The XIAO sends them only if not older than 10 min (Sensirion: resume after an interruption of up to 10 min) |
 | 0x7D | GATEWAY_TEST | – | after the ACK the XIAO link becomes Modbus RTU 4800 8N1, slave 1, with the register model of the original mainboard (as on J9; only the baud register changes, TX/RX stay enabled). The AVR keeps controlling the unit; back only by a reset (UPDI from the XIAO, SW1, power). For testing the gateway mode of the XIAO on this board |
 | 0x7E | REBOOT | magic u8 = 0x5A | |
 
@@ -133,6 +134,7 @@ Invalid values are `0x8000` (int16), `0x80000000` (int32) or `0xFFFF` (uint16).
 | 0x92 | CO2 | with every reading of the control sensor (5 s) | port, flags (bit 0 corrected, 1 ASC off, 2 FRC running, 3 FRC reference pending), raw ppm, corrected ppm, offset, baseline (0xFFFF = not yet), baseline source (1 minimum, 2 decay curves), days, needed exhaust flow (m³/h, 0 = unknown), bedroom estimate (0xFFFF = none), CO₂ source (0.1 l/h, 0xFFFF = not yet), FRC phase and seconds left, serial number |
 | 0x93 | CO2_DAY | end of every day | day (since 1970, local; 0 without RTC), stored flag, lowest 10 min mean, decay estimate, baseline, offset, serial number (history on the XIAO) |
 | 0x94 | CO2_EVENT | when it happens | code (1 FRC ok, value = correction; 2 FRC failed; 3 not stable in time; 4 aborted; 5 other sensor, baseline restarted; 6 reset; 7 offset changed, value = offset), port, value, reference, day, serial number |
+| 0x97 | GAS_STATE | once a minute, if an SGP41 runs for at least 3 h | valid u8 (bit per port), mean f32 × 5, std f32 × 5: states of the Sensirion VOC algorithm (`GasIndexAlgorithm_get_states`), kept by the XIAO in RAM that survives its restart, given back with `CMD_GAS_STATE` |
 
 **`MSG_STATUS` fields:**
 - state, level, level_source (0 remote control, 1 timer program, 2 XIAO, 6 XIAO minimum flow, 7 demand mode; 3–5 no longer used), remaining request minutes, faults (bit field)

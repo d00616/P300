@@ -25,6 +25,8 @@ bool sht45_at_port(uint8_t port, int16_t *t_c100, uint16_t *rh_c100);
 bool sht45_at_place(uint8_t place, int16_t *t_c100, uint16_t *rh_c100);
 /* VOC / NOx index of the SGP41 at a place (SMAP_LOC_*), false if none or not yet (NOx may be 0 while conditioning) */
 bool sgp41_at_place(uint8_t place, uint16_t *voc, uint16_t *nox);
+/* learned VOC baselines (msg_gas_state): MSG_GAS_STATE once a minute; CMD_GAS_STATE takes them back after a restart */
+uint8_t sgp41_restore(const msg_gas_state *s, uint32_t now); /* proto_result */
 
 /* SCD41 per port */
 bool scd41_ready(uint8_t port);              /* present and measuring periodically */

@@ -400,6 +400,13 @@ void app_handle_command(uint8_t type, uint8_t seq, const uint8_t *pl, uint8_t le
         res = control_set_flow(c.flow, c.duration_min);
         break;
     }
+    case CMD_GAS_STATE: {
+        NEED(sizeof(msg_gas_state));
+        msg_gas_state c;
+        memcpy(&c, pl, sizeof c);
+        res = sgp41_restore(&c, millis());
+        break;
+    }
     case CMD_DEMAND_CO2: {
         NEED(sizeof(cmd_demand_co2));
         cmd_demand_co2 c;
