@@ -41,6 +41,7 @@ weg oder defekt, sind seine Daten verloren.
 | Volumenstrom stufenlos aus Home Assistant | nein | ja |
 | Sensorplatinen: Feuchte (SHT45), CO₂ (SCD41), Feinstaub (SPS30), VOC/NOx (SGP41) | nein | bis zu 5 Ports |
 | Bedarfsregelung nach CO₂, Feuchte, VOC/NOx | nein | ja |
+| Rauchschutz: Drosseln bei Rauch in der Außenluft (SGP41 außen) | nein | ja |
 | Digitale Drucksensoren (SDP810) als Ersatz der Original-Druckplatine | nein | ja |
 | J8: Hygrostat/3-Stufen-Schalter, 0–10-V-Vorgabe | wie Original | wie Original, zusätzlich 0–10-V-Sensoren und stufenlose Vorgabe |
 | Vorheizregister 0–10 V, Alarmkontakt | wie Original | ja (Vorheizregister ungetestet) |

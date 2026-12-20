@@ -40,6 +40,12 @@ Feinstaub und Luftqualität.
 - **Echtzeituhr** mit Pufferzelle: Wochenprogramme und wöchentliche Kalibrierung auch ohne WLAN.
 - **Volumenstrom stufenlos** aus Home Assistant (Schalter und Zahl über Zigbee oder MQTT) und **Bedarfsregelung**:
   Stufe 1 Nacht, 2 Normal, 3 Stoßlüften mit je einem Profil für CO₂, Feuchte, VOC/NOx.
+- **Rauchschutz** (mit SGP41 an der Außenluft): Bleibt der VOC-Index außen 10 Minuten über der Schwelle (Standard 250),
+  etwa bei Kaminrauch aus der Nachbarschaft, fährt die Bedarfsregelung auf das Minimum des Profils. Vorbeifahrende Autos
+  sind kürzer und lösen nicht aus. CO₂ behält den Vorrang mit einem erhöhten Zielwert (Standard +300 ppm). Ende nach
+  20 Minuten unter 3/5 der Schwelle.
+- **VOC-Grundlinien über Neustarts:** Die SGP41 lernen ihre Grundlinie nach einem Firmware-Update nicht neu, der XIAO
+  hält sie während des Neustarts (nicht über einen Stromausfall).
 - **Digitale Drucksensoren (Option):** zwei Sensirion SDP810 auf einer kleinen Trägerplatine statt der analogen
   Original-Druckplatine (die es nicht mehr als Ersatzteil gibt). Die Original-Platine bleibt nutzbar; die Firmware
   erkennt, was angeschlossen ist.
