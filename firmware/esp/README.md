@@ -143,7 +143,7 @@ Alle Aufrufe außer `/api/info` brauchen `Authorization: Bearer <token>`. Formul
 
 | Aufruf | Berechtigung | |
 |---|---|---|
-| `GET /api/info` | – | Name, Node-ID, Hostname, Firmware, Betriebsart, Stand von Einrichtung / Assistent, HTTPS, Zigbee eingebaut |
+| `GET /api/info` | – | Name, Node-ID, Hostname, Firmware, Betriebsart, Stand von Einrichtung / Assistent, HTTPS, Zigbee eingebaut; im AVR-Betrieb `avr_fw`, `voc_kept` (VOC-Grundlinien, die der XIAO für einen Neustart des AVR hält) und `voc_restore` (ob sie nach dem letzten Neustart des AVR zurückgegeben wurden) |
 | `POST /api/setup` | nur im Einrichtungs-Access-Point, solange kein Token existiert | legt das erste Admin-Token an |
 | `GET /api/wifi/scan` | admin, Einrichtungs-Access-Point | Netze in Reichweite |
 | `GET/POST /api/wizard` | admin | was der Assistent zeigt (gefundene Hardware, Einstellungen des Geräts, Sicherungen); `{"done":true}`, `{"rescan":true}`, `{"unit":{..}}`, `{"calibrate":true}`, `{"hours":n,"service_left_h":n}` (Betriebsstunden, z. B. vom Original nach einem Platinentausch; Service-Countdown optional) |
