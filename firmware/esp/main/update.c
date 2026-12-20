@@ -268,6 +268,7 @@ static const char *run_updater(const upd_image *target, bool with_calibration)
     if (!update_job_save(&j))
         return "cannot store the update job";
     selftest_prepare(target->tag, with_calibration);
+    device_before_update();
     if (esp_ota_set_boot_partition(up) != ESP_OK)
         return "cannot start the update firmware";
     ESP_LOGW(TAG, "installing %s: restart into the update firmware%s", target->tag,

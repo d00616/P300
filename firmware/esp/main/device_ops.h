@@ -52,4 +52,5 @@ size_t sens_end(sens_buf *s); /* writes ], returns the length or 0 on overflow *
 extern const device_ops GATEWAY_OPS, AVR_OPS;
 void gateway_test_start(void);       /* device_gateway.c */
 bool avr_gateway_test_enter(void);   /* device_avr.c */
+void avr_keep_for_update(void);      /* device_avr.c: VOC baselines into the NVS before the update firmware runs */
 extern bool gw_test_ack;             /* device_gateway.c: result of avr_gateway_test_enter */

@@ -127,3 +127,9 @@ const char *device_param_set(uint8_t id, int32_t v, bool force)
 const char *device_fan_test(bool en, uint8_t ex, uint8_t sup) { return ops->fan_test(en, ex, sup); }
 const char *device_bypass_mode(uint8_t mode) { return ops->bypass_mode(mode); }
 const char *device_beep(uint8_t count, uint16_t on_ms, uint16_t off_ms) { return ops->beep(count, on_ms, off_ms); }
+
+void device_before_update(void)
+{
+    if (ops == &AVR_OPS)
+        avr_keep_for_update();
+}

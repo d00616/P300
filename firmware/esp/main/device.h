@@ -184,3 +184,6 @@ const char *device_beep(uint8_t count, uint16_t on_ms, uint16_t off_ms);
 
 /* Shared: register image of the original (Reg 0-47) -> status (gateway, and AVR mode via CMD_P300_READ) */
 void device_status_from_regs(const uint8_t *regs, device_status *s);
+
+/* just before the restart into the update firmware (update.c): keep what must survive it (AVR mode: VOC baselines) */
+void device_before_update(void);

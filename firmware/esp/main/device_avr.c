@@ -31,6 +31,7 @@
 #include "esp_attr.h"
 #include "esp_log.h"
 #include "esp_rom_crc.h"
+#include "nvs.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -99,10 +100,15 @@ static volatile bool smap_stale = true;
  * that no level ended any more, 170 m3/h for 8 h with the remote control on off) */
 static volatile bool resync = true;
 /* VOC baselines of the AVR (msg_gas_state, 19.12.2026): the last report in RAM that survives a restart of the XIAO
- * (OTA, crash; not a power cut), given back after the AVR restarted if not older than GAS_MAX_AGE_S (Sensirion:
- * resume only after an interruption of up to 10 min). The time keeps running over a software restart (RTC). */
+ * (crash, restart; not a power cut), given back after the AVR restarted if not older than GAS_MAX_AGE_S (Sensirion:
+ * resume only after an interruption of up to 10 min). The time keeps running over a software restart (RTC).
+ * An update runs the update firmware in between, which uses that RAM itself (20.12.2026: "none kept" after an
+ * update): just before it the states go into the NVS (one write per update), the new firmware takes them back once
+ * and counts them valid while it runs less than GAS_NVS_UP_S (the download takes about a minute). */
 #define GAS_MAGIC 0x47415331u
 #define GAS_MAX_AGE_S 600
+#define GAS_NVS_UP_S 480
+#define GAS_NVS_NS "p300gas"
 typedef struct {
     uint32_t magic;
     int64_t t;           /* time() of the report */
@@ -113,6 +119,39 @@ static RTC_NOINIT_ATTR gas_keep_t gas_keep;
 static volatile bool gas_sync; /* the AVR restarted: send the states once */
 static char gas_note[64] = "none";
 static uint32_t gas_crc(void) { return esp_rom_crc32_le(0, (const uint8_t *)&gas_keep, offsetof(gas_keep_t, crc)); }
+static uint32_t gas_rx; /* MSG_GAS_STATE since the start of the XIAO */
+static bool gas_nvs; /* gas_keep came from the NVS (update): its time does not count, the uptime does */
+
+void avr_keep_for_update(void)
+{
+    nvs_handle_t h;
+    if (gas_keep.magic != GAS_MAGIC || gas_keep.crc != gas_crc() || nvs_open(GAS_NVS_NS, NVS_READWRITE, &h) != ESP_OK)
+        return;
+    gas_keep_t k = gas_keep;
+    if (nvs_set_blob(h, "keep", &k, sizeof k) == ESP_OK)
+        nvs_commit(h);
+    nvs_close(h);
+}
+
+/* once after the start: states kept over an update (the RTC copy is lost then) */
+static void gas_from_nvs(void)
+{
+    nvs_handle_t h;
+    if (nvs_open(GAS_NVS_NS, NVS_READWRITE, &h) != ESP_OK)
+        return;
+    gas_keep_t k;
+    size_t len = sizeof k;
+    if (nvs_get_blob(h, "keep", &k, &len) == ESP_OK) {
+        nvs_erase_key(h, "keep"); /* only once */
+        nvs_commit(h);
+        if (len == sizeof k && (gas_keep.magic != GAS_MAGIC || gas_keep.crc != gas_crc())) {
+            gas_keep = k;
+            if (gas_keep.magic == GAS_MAGIC && gas_keep.crc == gas_crc())
+                gas_nvs = true;
+        }
+    }
+    nvs_close(h);
+}
 static int32_t manual_closed_mpa;
 static bool have_info, have_status, have_temps, have_fans, have_regs, have_presence, have_calmsg;
 static uint32_t info_ms; /* when MSG_INFO came (AVR uptime) */
@@ -341,6 +380,8 @@ static void handle(uint8_t type, const uint8_t *p, uint8_t len)
             gas_keep.t = (int64_t)time(NULL);
             gas_keep.magic = GAS_MAGIC;
             gas_keep.crc = gas_crc();
+            gas_rx++;
+            gas_nvs = false;
         }
         break;
     case MSG_NODE_PRESENCE:
@@ -586,7 +627,13 @@ static void link_task(void *arg)
         }
         if (gas_sync && have_info) { /* once; an older AVR firmware without CMD_GAS_STATE refuses it */
             gas_sync = false;
-            int64_t age = (int64_t)time(NULL) - gas_keep.t;
+            static bool nvs_checked;
+            if (!nvs_checked) {
+                nvs_checked = true;
+                gas_from_nvs();
+            }
+            int64_t up = esp_timer_get_time() / 1000000;
+            int64_t age = gas_nvs ? (up <= GAS_NVS_UP_S ? up : GAS_MAX_AGE_S + 1) : (int64_t)time(NULL) - gas_keep.t;
             if (gas_keep.magic != GAS_MAGIC || gas_keep.crc != gas_crc() || !gas_keep.s.valid)
                 snprintf(gas_note, sizeof gas_note, "none kept");
             else if (age < 0 || age > GAS_MAX_AGE_S)
@@ -667,9 +714,15 @@ static size_t avr_avr_fw_json(char *buf, size_t max)
         snprintf(e, sizeof e, "%u", embedded_crc);
     if (hi)
         snprintf(r, sizeof r, "%u", run);
+    char kept[48];
+    if (gas_keep.magic != GAS_MAGIC || gas_keep.crc != gas_crc())
+        snprintf(kept, sizeof kept, "none (received %lu)", (unsigned long)gas_rx);
+    else
+        snprintf(kept, sizeof kept, "ports 0x%02x, %lld s old (received %lu)", gas_keep.s.valid,
+                 (long long)((int64_t)time(NULL) - gas_keep.t), (unsigned long)gas_rx);
     int n = snprintf(buf, max,
-                     "\"avr_fw\":{\"version\":%s,\"embedded_crc\":%s,\"running_crc\":%s,\"match\":%s,\"state\":\"%s\"},\"backup_error\":\"%s\",\"voc_restore\":\"%s\"",
-                     ver, e, r, embedded_ok && hi && run == embedded_crc ? "true" : "false", fw_state, backup_err, gas_note);
+                     "\"avr_fw\":{\"version\":%s,\"embedded_crc\":%s,\"running_crc\":%s,\"match\":%s,\"state\":\"%s\"},\"backup_error\":\"%s\",\"voc_restore\":\"%s\",\"voc_kept\":\"%s\"",
+                     ver, e, r, embedded_ok && hi && run == embedded_crc ? "true" : "false", fw_state, backup_err, gas_note, kept);
     return n > 0 && (size_t)n < max ? (size_t)n : 0;
 }
 
