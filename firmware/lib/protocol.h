@@ -361,9 +361,9 @@ enum config_id {
     CFG_HX_TYPE = 75,           /* heat exchanger: 0 sensible (original, plastic plates), 1 enthalpy (membrane, moves
                                  * water vapour too). Decides whether the bypass changes the humidity let in. */
 
-    CFG_DEMAND_PA_MAX = 76,     /* 0.1 Pa, 0 = off: demand mode and Home Assistant flow stay below this pressure drop
-                                 * across the exchanger on both sides (user 10.12.2026; 50 Pa = upper calibration point,
-                                 * above it the flow is extrapolated) */
+    CFG_DEMAND_PA_MAX = 76,     /* 0.1 Pa, 0 = off: demand mode on level 1/2 stays below this pressure drop across the
+                                 * exchanger on both sides (user 10.12.2026; 50 Pa = upper calibration point, above it the
+                                 * flow is extrapolated); level 3, Home Assistant flow and J8 0-10 V pass it (26.12.2026) */
     CFG_DEMAND_CURVE = 77,      /* demand control curve (user 10.12.2026): 0 tolerant, 1 quiet, 2 balanced, 3 fast,
                                  * 4 strict (demand.c CURVES) */
     /* J8 inputs (user 12.12.2026), J8_MODE_*: pin 2 (air quality) and pin 4 (humidity). Pin 7 needs no setting: below

@@ -138,8 +138,8 @@ svg text{font:12px system-ui,sans-serif;fill:currentColor}
       Rauchschutz (nur mit SGP41 an der Außenluft): Liegt der VOC-Index außen 10 Minuten am Stück über der Schwelle (Kaminrauch, Feuer in der Nachbarschaft;
       vorbeifahrende Autos sind kürzer), fährt die Anlage auf das Minimum des Profils. Feuchte, VOC und NOx erhöhen dann nicht mehr, CO₂ erst über dem um
       den eingestellten Wert erhöhten Zielwert. Ende, wenn der Index 20 Minuten unter 3/5 der Schwelle liegt.
-      Die Druckgrenze hält Bedarfsregelung und den Home-Assistant-Volumenstrom unter diesem Druckabfall über dem Wärmetauscher (50 Pa =
-      oberer Kalibrierpunkt; darüber wird der Volumenstrom nur extrapoliert). Zielwerte 0 = aus; je näher ein Wert am Zielwert liegt, desto langsamer die Ventilatoren. CO₂ des Regelsensors, 1 = in Richtung Außenniveau
+      Die Druckgrenze hält die Bedarfsregelung in Stufe 1 und 2 unter diesem Druckabfall über dem Wärmetauscher (50 Pa =
+      oberer Kalibrierpunkt; darüber wird der Volumenstrom nur extrapoliert). Stufe 3, der Home-Assistant-Volumenstrom und der 0–10-V-Eingang laufen wie beim Original ohne Grenze. Zielwerte 0 = aus; je näher ein Wert am Zielwert liegt, desto langsamer die Ventilatoren. CO₂ des Regelsensors, 1 = in Richtung Außenniveau
       (Einstellung co2_outdoor; dann ohne Integralanteil: voller Volumenstrom 250 ppm darüber). Feuchte, VOC und NOx der Abluft (Platz T3).</p>
       <p class="l"><b>Rangfolge:</b> 1 Schutz des Geräts (Frost, 1F, Störungen, Min./Max.); 2 CO₂; 3 VOC/NOx; 4 Feuchte auf der Seite, auf der Luftaustausch
       hilft: Der höchste Bedarf aus 2-4 gewinnt. 5 Feuchte auf der anderen Seite bremst 3 und 4, nie CO₂. Welche Seite das ist, folgt aus der Außenluft

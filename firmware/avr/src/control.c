@@ -582,9 +582,11 @@ static void update_level(uint32_t now)
     } else {
         want = automatic(now, lv, &asrc);
     }
-    /* pressure limit (demand mode, Home Assistant flow): dp grows with the square of the flow, so the flow at the limit
-     * is flow * sqrt(limit / dp); lowered at once, raised again by 5 m3/h per minute below 90 % of the limit */
-    bool free_flow = asrc == LEVEL_SRC_DEMAND || asrc == LEVEL_SRC_XIAO_FLOW || (asrc == LEVEL_SRC_J8 && jf != 0xFFFF);
+    /* pressure limit (demand mode on level 1/2 only): dp grows with the square of the flow, so the flow at the limit
+     * is flow * sqrt(limit / dp); lowered at once, raised again by 5 m3/h per minute below 90 % of the limit.
+     * Level 3, the Home Assistant flow and J8 0-10 V run without it, as the original has no limit (user 26.12.2026:
+     * 50 Pa is the upper calibration point, above it the flow is extrapolated; wanted more air passes it). */
+    bool free_flow = asrc == LEVEL_SRC_DEMAND && lv != 3;
     int32_t pmax = cfg(CFG_DEMAND_PA_MAX) * 100; /* mPa */
     /* The cap comes from the flow the fans run now (measured rpm), not from flow_ex alone: flow_ex is the setpoint,
      * already lowered by the cap, while dp follows only as the fans slow down. With flow_ex every 250 ms step multiplied
