@@ -586,15 +586,28 @@ static void update_level(uint32_t now)
      * is flow * sqrt(limit / dp); lowered at once, raised again by 5 m3/h per minute below 90 % of the limit */
     bool free_flow = asrc == LEVEL_SRC_DEMAND || asrc == LEVEL_SRC_XIAO_FLOW || (asrc == LEVEL_SRC_J8 && jf != 0xFFFF);
     int32_t pmax = cfg(CFG_DEMAND_PA_MAX) * 100; /* mPa */
+    /* The cap comes from the flow the fans run now (measured rpm), not from flow_ex alone: flow_ex is the setpoint,
+     * already lowered by the cap, while dp follows only as the fans slow down. With flow_ex every 250 ms step multiplied
+     * the cap again and the flow collapsed within seconds (26.12.2026: 230 -> 16 m3/h after a CO2 target jump). */
     int32_t dpm = 0;
-    for (uint8_t i = 0; i < 2; i++)
-        if (dp[i] != PROTO_INVALID_I32 && labs(dp[i]) > dpm)
-            dpm = labs(dp[i]);
+    uint16_t c = 0xFFFF;
+    for (uint8_t i = 0; i < 2; i++) {
+        if (dp[i] == PROTO_INVALID_I32)
+            continue;
+        int32_t a = labs(dp[i]);
+        if (a > dpm)
+            dpm = a;
+        uint16_t set = flow_to_rpm(i, i == FAN_EXHAUST ? flow_ex : flow_sup), rpm = fan_rpm(i);
+        if (pmax && a > pmax && set && rpm > 300) {
+            uint16_t ci = (uint16_t)((float)flow_ex * rpm / set * sqrtf((float)pmax / (float)a));
+            if (ci < c)
+                c = ci;
+        }
+    }
     if (!free_flow || !pmax || !dpm || !flow_ex) {
         pa_cap = 0;
     } else if (dpm > pmax) {
-        uint16_t c = (uint16_t)(flow_ex * sqrtf((float)pmax / (float)dpm));
-        if (!pa_cap || c < pa_cap)
+        if (c != 0xFFFF && (!pa_cap || c < pa_cap))
             pa_cap = c;
         pa_ms = now;
     } else if (pa_cap && dpm < pmax * 9 / 10 && (uint32_t)(now - pa_ms) >= 60000u) {
