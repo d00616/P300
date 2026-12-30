@@ -15,9 +15,13 @@ permissions:
 jobs:
   avr:
     runs-on: ubuntu-24.04
+    container: debian:trixie # gcc-avr 14 knows the AVR128DA48, the 7.3 of Ubuntu 24.04 does not
     steps:
+      - name: Install toolchain
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git make gcc libc6-dev python3 gcc-avr avr-libc binutils-avr
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc binutils-avr
+      - name: Allow git in the checkout (commit hash in the firmware)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Tag matches firmware/VERSION
         run: test "$GITHUB_REF_NAME" = "v$(cat firmware/VERSION)" || { echo "tag $GITHUB_REF_NAME, VERSION $(cat firmware/VERSION)"; exit 1; }
       - run: make -C firmware/lib test && make -C firmware/esp/test test && make -C firmware/avr
