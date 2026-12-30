@@ -16,8 +16,8 @@ reicht die Verdrahtung zum Auslesen, die Fernbedienung muss dabei nicht angeschl
 ## Funktionsweise
 
 ```
-Funkmodul der            XIAO ESP32-C6                Original-Mainboard
-Fernbedienung   <-->  D8/D9 (Slave)   D6/D7 (Master)  <-->  Stecker COM
+Funkmodul der         XIAO ESP32-C6         Original-Mainboard
+Fernbedienung   <-->  Slave | Master  <-->  Stecker COM
 ```
 
 - Der XIAO ist der einzige Master gegenüber dem Mainboard: Er liest jede Sekunde Reg 0–47 und jede Minute die
