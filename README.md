@@ -10,6 +10,11 @@ Kommentare und Platinenbeschriftung sind englisch.
 > sind Sache einer Elektrofachkraft, die die Verantwortung für das Ergebnis übernimmt. Keine Gewährleistung, keine
 > Haftung, kein Anspruch auf Unterstützung. Einzelheiten: [Sicherheit](#sicherheit).
 
+![Weboberfläche: Übersicht mit Lüfterstufe, Messwerten, Wärmerückgewinnung und Zeitprogrammen](docs/images/screenshot-web.png)
+
+*Weboberfläche am Mainboard-Ersatz mit Sensorplatinen. Der Screenshot zeigt die Funktionen der Mainboard-Variante; das
+Gateway bietet dieselbe Oberfläche mit kleinerem Umfang, siehe [Funktionen](#funktionen).*
+
 ## Zwei Varianten
 
 | | [Gateway](docs/gateway.md) | [Mainboard-Ersatz](docs/mainboard.md) |
@@ -25,26 +30,42 @@ lässt sich die **Fernbedienung am neuen Mainboard nicht in Betrieb nehmen**, un
 Bypass-Temperaturen) müssen aus dem Inbetriebnahmeprotokoll oder vom Planer der Anlage kommen. Ist das Original-Mainboard
 weg oder defekt, sind seine Daten verloren.
 
-## Was wo geht
+## Funktionen
+
+Stand der Firmware 0.9.0. „Original“ heißt: Das macht weiterhin das Original-Mainboard, das Gateway zeigt oder bedient es nur.
 
 | Funktion | Gateway | Mainboard |
 |---|---|---|
-| Weboberfläche, REST-API, MQTT mit Home Assistant Discovery | ja | ja |
-| Zigbee (Endgerät, z. B. für ZHA) | Grundfunktionen | alle Endpunkte |
-| Original-Fernbedienung weiter benutzen | ja | ja (nach der Migration) |
-| Stufen 0–3, 1F, Sommerbetrieb, 20 Zeitprogramme, Kalibrierung | ja (macht das Original) | ja |
-| Uhr | Original-Uhr, über NTP gestellt | eigene Echtzeituhr mit Pufferbatterie |
-| Betrieb ohne WLAN | Original läuft weiter | AVR steuert allein |
-| Messwerte T1–T4, Volumenstrom, Drehzahl, Fehlercode | ja | ja |
-| Wärmerückgewinnung, Wartungszähler, E-Mail-Benachrichtigung, Firmware-Updates | ja | ja |
-| Sicherung der Einstellungen, Mitschnitt des Originals | ja | Sicherung ja |
+| **Bedienung und Anbindung** | | |
+| Weboberfläche mit Einrichtungsassistent, REST-API mit Tokens, HTTPS | ja | ja |
+| MQTT mit Home Assistant Discovery | Werte und Bedienung des Originals | zusätzlich Sensoren, Bedarfsregelung, Bypass-Ziel, Volumenstrom |
+| Zigbee (Endgerät, z. B. für ZHA), Endpunkte wählbar | Lüfterstufe, 1F, Temperaturen, Volumenstrom, Drehzahl, Wärmerückgewinnung, Nachtkühlung, Kalibrierung, Fehlercode | zusätzlich Sensorwerte, Bypass, Bedarfsregelung, Volumenstrom-Vorgabe |
+| Original-Fernbedienung weiter benutzen | ja, Dauerbetrieb noch nicht erprobt | ja, nach der [Migration](docs/migration.md) |
+| Betrieb ohne WLAN | ja, Original steuert | ja, AVR steuert allein |
+| **Lüftung** | | |
+| Stufen 0–3, 1F (Feuchteschutz), Nachtkühlung (Sommerbetrieb), 20 Zeitprogramme | ja (Original) | ja |
+| Kalibrierung auf konstanten Volumenstrom, von Hand und wöchentlich | ja (Original) | ja, Wochentag und Stunde einstellbar |
 | Volumenstrom stufenlos aus Home Assistant | nein | ja |
-| Sensorplatinen: Feuchte (SHT45), CO₂ (SCD41), Feinstaub (SPS30), VOC/NOx (SGP41) | nein | bis zu 5 Ports |
-| Bedarfsregelung nach CO₂, Feuchte, VOC/NOx | nein | ja |
-| Rauchschutz: Drosseln bei Rauch in der Außenluft (SGP41 außen) | nein | ja |
-| Digitale Drucksensoren (SDP810) als Ersatz der Original-Druckplatine | nein | ja |
-| J8: Hygrostat/3-Stufen-Schalter, 0–10-V-Vorgabe | wie Original | wie Original, zusätzlich 0–10-V-Sensoren und stufenlose Vorgabe |
-| Vorheizregister 0–10 V, Alarmkontakt | wie Original | ja (Vorheizregister ungetestet) |
+| Bedarfsregelung nach CO₂, Feuchte, VOC und NOx mit je einem Profil für Stufe 1–3 | nein | ja, mit Sensorplatinen; nach VOC ungetestet |
+| Rauchschutz: Drosseln bei Rauch in der Außenluft | nein | ja, mit SGP41 an der Außenluft; beruht auf VOC, ungetestet |
+| Bypass automatisch, T max / T min einstellbar | ja (Original) | ja |
+| Bypass mit Ziel Kühlen oder Wärmen, Taupunktprüfung, Handbetrieb | nein | ja (Taupunktprüfung mit SHT45 an Außen- und Abluft) |
+| Frostschutz, Abschaltung bei zu kalter Zuluft, Erkennung von Lüfterausfällen | ja (Original) | ja |
+| **Messwerte** | | |
+| T1–T4, Volumenstrom, Drehzahl, Druck, Betriebsstunden, Fehlercode | ja | ja |
+| Wärmerückgewinnung in % | ja | ja |
+| Sensorplatinen: Feuchte (SHT45), CO₂ (SCD41), VOC/NOx (SGP41), Feinstaub (SPS30, nur Anzeige) | nein | bis zu 5 Ports; VOC ungetestet, vermutlich gröber als erhofft |
+| Druckmessung | Original-Druckplatine | Original-Druckplatine oder digital mit zwei SDP810 |
+| **Anschlüsse** | | |
+| J8: Hygrostat/3-Stufen-Schalter, 0–10-V-Vorgabe | ja (Original) | ja, zusätzlich 0–10-V-Sensoren für CO₂ und Feuchte und stufenlose Vorgabe |
+| Vorheizregister | ja (Original) | ja, 0–10 V und Freigabekontakt, ungetestet |
+| Alarmkontakt | ja (Original) | ja |
+| **Wartung und Betrieb** | | |
+| Uhr | Original-Uhr, über NTP gestellt | Echtzeituhr mit Pufferbatterie, über NTP gestellt |
+| Wartungszähler, Benachrichtigung per E-Mail oder Webhook (z. B. ntfy) | ja | ja |
+| Sicherung und Wiederherstellung der Einstellungen | ja | ja, einschließlich Kalibrierung |
+| Mitschnitt der internen Werte des Originals | ja | nein |
+| Firmware-Updates mit geprüfter Signatur | XIAO | XIAO und AVR |
 
 ## Kompatibilität
 
@@ -92,7 +113,7 @@ Frühere Versionen dieses Projekts (eine USB-/Teensy-Zusatzplatine für das Orig
 - [Mainboard-Ersatz](docs/mainboard.md): Funktionen, Platinen, Beschaffung.
 - [Anschlüsse](docs/connectors.md): Belegung, Pegel, Schutz und Leistungsbudget aller Stecker des Mainboards.
 - [Umzug zwischen Original und neuem Mainboard](docs/migration.md): in beide Richtungen, mit dem XIAO als Gateway.
-- [Protokoll der Fernbedienung (Modbus RTU)](docs/modbus.md, englisch): Registerbelegung des Originals und was das
+- [Protokoll der Fernbedienung (Modbus RTU)](docs/modbus.md) (englisch): Registerbelegung des Originals und was das
   neue Mainboard liefert.
 - Hardware: [hardware/README.md](hardware/README.md), Bestellung [hardware/ORDERING.md](hardware/ORDERING.md),
   Einkauf [hardware/SHOPPING.md](hardware/SHOPPING.md).
@@ -116,7 +137,8 @@ Frühere Versionen dieses Projekts (eine USB-/Teensy-Zusatzplatine für das Orig
   Metall-Abstandshalter liegen auf Schutzleiter, dazwischen sind nur etwa 10 mm. Nimm eine schwer entflammbare
   Isolierfolie (UL 94 V-0, 0,25–0,5 mm, z. B. Formex GK oder Makrofol), auf den Platinenumriss zugeschnitten, mit
   Löchern für die Abstandshalter, und kürze die Lötbeinchen, damit sie die Folie nicht durchstechen. Das
-  Originalgerät hat keine solche Folie. Betreibe die Platine nicht ohne.
+  Originalgerät hat keine solche Folie. Statt der Folie eignet sich auch Trafopapier aus Aramid (z. B. Nomex 410,
+  0,76 mm); gewöhnliches Papier oder Pappe nicht. Betreibe die Platine nicht ohne eine dieser Isolierungen.
 - Selbst gebaute oder veränderte elektrische Geräte können Gewährleistung, Zulassung und CE-Kennzeichnung des
   Lüftungsgeräts kosten. Wer die Platine baut und einbaut, ist für die Sicherheit des Ergebnisses verantwortlich, auch
   gegenüber der Gebäudeversicherung und, wenn eine Feuerstätte im Spiel ist, dem Schornsteinfeger.

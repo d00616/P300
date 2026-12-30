@@ -19,7 +19,7 @@ Die Sensorknoten gehören zum Mainboard-Panel (an Mouse Bites herausgebrochen) u
 Gerendert aus den generierten Layouts (`kicad-cli pcb render`); der XIAO selbst wird gesteckt und ist nicht
 abgebildet.
 
-| Mainboard V4 (ohne die Sensorstreifen) | Sensorknoten, voll bestückt |
+| Mainboard V4.1 (ohne Sensorknoten und Transportstreifen) | Sensorknoten, voll bestückt |
 |---|---|
 | ![Mainboard](../docs/images/3d-mainboard.png) | ![Sensorknoten](../docs/images/3d-sensor-node.png) |
 
@@ -32,7 +32,8 @@ abgebildet.
 Die Platine sitzt etwa 10 mm über der metallenen Trägerplatte des Geräts, auf Metall-Abstandsbolzen, die mit dem
 Schutzleiter verbunden sind. Die Lötseite führt 230 V. **Vor der Montage eine Isolierplatte auf die Trägerplatte
 legen** (schwer entflammbare Folie, UL 94 V-0, 0,25–0,5 mm, z. B. Formex GK oder Makrofol, auf den Platinenumriss
-zugeschnitten, mit Löchern für die Abstandsbolzen) und die Anschlussdrähte der gelöteten Teile kürzen. Siehe
+zugeschnitten, mit Löchern für die Abstandsbolzen) und die Anschlussdrähte der gelöteten Teile kürzen. Ist keine Folie
+eingebaut, eignet sich auch Trafopapier aus Aramid (z. B. Nomex 410, 0,76 mm; trocken lagern und einbauen). Siehe
 „Sicherheit“ in der README im Hauptverzeichnis.
 
 ## Montage: Verlängerung für den isolierten Druckschlauch
@@ -47,6 +48,10 @@ bilden kann), sodass der Schlauch den Träger ohne Spannung erreicht. Der Schlau
 (Silikon; Datenblatt SDP1000 3,18–3,8 mm, Schlauchtülle des SDP810 Ø 3,5–5,2 mm): 10 cm Silikonschlauch 4 mm innen auf
 dem SDP810, ein gerader Schlauchverbinder mit Tüllen zum Originalschlauch. Die anderen Schläuche reichen. Teile: siehe
 [SHOPPING.md](SHOPPING.md#sdp810-träger).
+
+**Am Träger braucht der isolierte Schlauch einen Winkel**, damit er nicht knickt und nicht am Sensor zieht. Auch der
+Winkel wird isoliert, lückenlos bis an die Isolierung des Schlauchs
+([Foto](../docs/mainboard.md#einbau)).
 
 ## Was wofür bestückt wird
 

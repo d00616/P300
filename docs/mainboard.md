@@ -39,8 +39,8 @@ Feinstaub und Luftqualität.
   ihn nicht).
 - **Echtzeituhr** mit Pufferzelle: Wochenprogramme und wöchentliche Kalibrierung auch ohne WLAN.
 - **Volumenstrom stufenlos** aus Home Assistant (Schalter und Zahl über Zigbee oder MQTT) und **Bedarfsregelung**:
-  Stufe 1 Nacht, 2 Normal, 3 Stoßlüften mit je einem Profil für CO₂, Feuchte, VOC/NOx.
-- **Rauchschutz** (mit SGP41 an der Außenluft): Bleibt der VOC-Index außen 10 Minuten über der Schwelle (Standard 250),
+  Stufe 1 Nacht, 2 Normal, 3 Stoßlüften mit je einem Profil für CO₂, Feuchte, VOC/NOx (nach VOC ungetestet).
+- **Rauchschutz** (mit SGP41 an der Außenluft; beruht auf dem VOC-Index, ungetestet): Bleibt der VOC-Index außen 10 Minuten über der Schwelle (Standard 250),
   etwa bei Kaminrauch aus der Nachbarschaft, fährt die Bedarfsregelung auf das Minimum des Profils. Vorbeifahrende Autos
   sind kürzer und lösen nicht aus. CO₂ behält den Vorrang mit einem erhöhten Zielwert (Standard +300 ppm). Ende nach
   20 Minuten unter 3/5 der Schwelle.
@@ -52,7 +52,8 @@ Feinstaub und Luftqualität.
 - **Bis zu vier Sensorplatinen** (Außenluft, Zuluft, Abluft, Fortluft) mit:
   - SHT45: Temperatur und relative Feuchte (alle vier),
   - SPS30: Feinstaub PM1/PM2,5/PM4/PM10 und Partikelzahlen (Außen-, Zu-, Abluft),
-  - SGP41: VOC- und NOx-Index (Außen-, Zu-, Abluft),
+  - SGP41: VOC- und NOx-Index (Außen-, Zu-, Abluft); **VOC ungetestet**, der Index löst vermutlich gröber auf als
+    erhofft,
   - SCD41: CO₂ (Abluft).
 - Zwei freie Relaistreiber-Ausgänge, freie Ein-/Ausgänge und ein fünfter Sensor-Port für Erweiterungen.
 
@@ -111,6 +112,17 @@ Feinstaub und Luftqualität.
 - SHT45, SGP41 und SCD41 sind kleine Bauteile mit feinem Raster und sollten vom Bestücker gesetzt werden. Der SPS30
   ist ein Modul, das mit seinem Kabel (JST ZH, 5 Pins) eingesteckt wird.
 
+**Kabel anlöten:** Das Flachbandkabel wird durch den Schlitz geführt und auf der Bestückungsseite angelötet, die rote
+Ader an Pin 1. Der weiße Stecker darüber ist der Anschluss für den SPS30.
+
+<img src="images/sensor-node-cable.png" width="260" alt="Sensorplatine 3 (V4.0) mit angelötetem Flachbandkabel, rote Ader an Pin 1">
+
+**CO₂-Modul an Sensor 3, Board V4.0:** Das SCD41-Modul hängt mit vier Litzen an den freien Pads des SCD41-Footprints
+(GND, 3,3 V, SCL, SDA). Ab V4.1 gibt es dafür eine Stiftleiste, siehe
+[hardware/ORDERING.md](../hardware/ORDERING.md).
+
+![Sensorplatine 3 (V4.0) mit SCD41-Modul an vier Litzen](images/sensor-node-scd41.png)
+
 ### 3. Druckplatine
 
 ![SDP810-Trägerplatine (Rendering)](images/3d-sdp810-carrier.png)
@@ -130,10 +142,46 @@ Leiterplattenhersteller mit Bestückungsservice bestellen ([hardware/ORDERING.md
 lose Teile setzt der Bestücker nicht: die Sicherung und die durchsichtige Kappe des Sicherungshalters, den Jumper für
 JP2, die RTC-Zelle und das XIAO-Modul; siehe Stückliste und [hardware/SHOPPING.md](../hardware/SHOPPING.md).
 
+## Einbau
+
+Die Fotos zeigen das Gerät des Autors mit Mainboard **V4.0**, SDP810-Träger und vier Sensorplatinen.
+
+> **Jede Platine ist von unten elektrisch isoliert**, auch der SDP810-Träger und die Sensorplatinen: Ihre Lötstellen
+> dürfen kein Blech berühren. Der Autor hat dafür Trafopapier aus Aramid (Nomex 410) zugeschnitten und mit Kabelbindern
+> befestigt. Unter dem **Mainboard** ist die Isolierung Pflicht, dort führt die Lötseite 230 V: Isolierfolie oder, falls
+> keine Folie eingebaut ist, ebenfalls Trafopapier
+> ([hardware/README.md](../hardware/README.md#montage-isolierplatte-erforderlich)).
+
+![Gesamteinbau: Mainboard V4.0, darunter der SDP810-Träger; markiert ist der Winkel am isolierten Druckschlauch](images/install-overview.jpg)
+
+> **Isolierter Druckschlauch:** Am SDP810-Träger braucht dieser Schlauch einen **Winkel**, sonst knickt er oder zieht
+> am Sensor. **Auch der Winkel muss isoliert sein**, lückenlos bis an die Isolierung des Schlauchs: An einer blanken,
+> kalten Stelle kann sich Kondensat bilden. Verlängerung und Teile:
+> [hardware/README.md](../hardware/README.md#montage-verlängerung-für-den-isolierten-druckschlauch).
+
+### Lage der Sensorplatinen
+
+Außenluft- und Abluftsensor sitzen hier **nach** den Filtern, anders als in der Tabelle oben: Ohne SPS30 gibt es keinen
+Grund für die Lage davor, und die Sensoren bleiben sauberer. Im Luftweg bleiben beide vor Wärmetauscher und Bypass.
+
+| T1, Außenluft (Sensor 1) | T2, Zuluft (Sensor 2) |
+|---|---|
+| ![Sensor 1 in der Außenluft](images/install-t1.jpg) | ![Sensor 2 am Stecker des Zuluftventilators](images/install-t2.jpg) |
+| Platine liegt auf dem Bypass, das Flachbandkabel führt zum Mainboard | Platine mit Kabelbinder am Stecker neben dem Ventilator, im Bild von der Kante |
+
+| T3, Abluft (Sensor 3) mit CO₂-Modul | T4, Fortluft (Sensor 4) |
+|---|---|
+| ![Sensor 3 neben dem Abluftfilter, CO₂-Modul im roten Schaumstoff](images/install-t3.jpg) | ![Kabel von Sensor 4 neben dem Fortluftventilator](images/install-t4.jpg) |
+| Platine neben dem Filter, das SCD41-Modul im roten Schaumstoff | Kabelführung neben dem Ventilator, die Platine sitzt im Raum hinter dem Ventilator |
+
+**Das CO₂-Modul nicht frei in den Luftstrom hängen:** Der SCD41 misst photoakustisch, Druckschwankungen und Vibration
+stören ihn. Frei in der Zuluft auf Stufe 3 sprang der Messwert zwischen 227 und 365 ppm. Schaumstoff lässt die Luft
+langsam durch und lagert das Modul weich.
+
 ## Inbetriebnahme
 
 1. Mit dem [Gateway](gateway.md) die Daten des Original-Mainboards auslesen (der XIAO speichert sie).
-2. Gerät vom Netz trennen, Original-Mainboard ausbauen, neues Mainboard mit Isolierfolie einbauen, alle Stecker wie
+2. Gerät vom Netz trennen, Original-Mainboard ausbauen, neues Mainboard mit Isolierfolie oder Trafopapier einbauen, alle Stecker wie
    beim Original anschließen ([connectors.md](connectors.md)).
 3. XIAO auf das neue Mainboard stecken und einschalten. Der XIAO programmiert den AVR, schreibt die gespeicherten
    Einstellungen hinein und quittiert mit der LED; der Einrichtungsassistent der Weboberfläche führt weiter
